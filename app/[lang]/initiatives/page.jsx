@@ -5,6 +5,7 @@ import Words from "@/components/Words";
 import Reveal from "@/components/Reveal";
 import InitiativesBrowser from "@/components/InitiativesBrowser";
 import CtaBand from "@/components/CtaBand";
+import AdStrip from "@/components/AdStrip";
 import { WhatsAppIcon } from "@/components/Icons";
 
 export async function generateMetadata({ params }) {
@@ -62,6 +63,7 @@ export default async function Initiatives({ params }) {
         </div>
       </section>
 
+      <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact />
       <CtaBand t={t} />
     </>
   );

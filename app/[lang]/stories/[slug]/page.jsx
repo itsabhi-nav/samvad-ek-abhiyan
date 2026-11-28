@@ -9,6 +9,7 @@ import AuthorCard from "@/components/AuthorCard";
 import SubscribeStrip from "@/components/SubscribeStrip";
 import ShareBar from "@/components/ShareBar";
 import CtaBand from "@/components/CtaBand";
+import AdStrip from "@/components/AdStrip";
 import Reveal from "@/components/Reveal";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 
@@ -64,7 +65,10 @@ export default async function Story({ params }) {
           <blockquote>{s.quote[lang]}</blockquote>
           {body.slice(1).map((p, i) => <p key={i}>{p}</p>)}
           <AuthorCard author={author} t={t} lang={lang} bio={author.text} />
-          <SubscribeStrip t={t} className="strip--article" />
+          <div className="article-end-actions">
+            <SubscribeStrip t={t} className="strip--article" />
+            <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact embedded />
+          </div>
         </div>
       </div></div>
 

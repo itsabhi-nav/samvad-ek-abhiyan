@@ -10,6 +10,7 @@ import FocusShowcase from "@/components/FocusShowcase";
 import MagazineShelf from "@/components/MagazineShelf";
 import TopicsBento from "@/components/TopicsBento";
 import ExploreGrid from "@/components/ExploreGrid";
+import AdStrip from "@/components/AdStrip";
 import CtaBand from "@/components/CtaBand";
 import Reveal from "@/components/Reveal";
 import { ArrowRight } from "@/components/Icons";
@@ -73,6 +74,7 @@ export default async function Home({ params }) {
       <section className="section section--shelf">
         <MagazineShelf lang={lang} t={t} issues={t.issues} quarters={quarters} />
       </section>
+      <AdStrip lang={lang} base={base} content={t.advertise} />
 
       <section className="section light">
         <div className="container">

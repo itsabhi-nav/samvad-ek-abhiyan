@@ -4,6 +4,7 @@ import { categories, sortedStories } from "@/lib/stories";
 import Words from "@/components/Words";
 import StoriesBrowser from "@/components/StoriesBrowser";
 import CtaBand from "@/components/CtaBand";
+import AdStrip from "@/components/AdStrip";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
@@ -23,6 +24,7 @@ export default async function Stories({ params }) {
         </div>
       </section>
       <StoriesBrowser lang={lang} t={t} stories={sortedStories()} categories={categories} />
+      <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact />
       <CtaBand t={t} />
     </>
   );

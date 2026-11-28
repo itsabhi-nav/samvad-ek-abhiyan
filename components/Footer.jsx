@@ -24,6 +24,7 @@ export default function Footer({ lang, t }) {
             <ul>
               <li><Link href={base}>{lang === "hi" ? "मुख्य पृष्ठ" : "Home"}</Link></li>
               {t.nav.map((n) => <li key={n.href}><Link href={base + n.href}>{n.label}</Link></li>)}
+              <li><Link href={`${base}/advertise`}>{lang === "hi" ? "विज्ञापन दें" : "Advertise"}</Link></li>
             </ul>
           </div>
           <div>

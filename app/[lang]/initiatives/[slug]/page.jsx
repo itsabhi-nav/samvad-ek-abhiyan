@@ -7,6 +7,7 @@ import Words from "@/components/Words";
 import Reveal from "@/components/Reveal";
 import ShareBar from "@/components/ShareBar";
 import CtaBand from "@/components/CtaBand";
+import AdStrip from "@/components/AdStrip";
 import { ArrowLeft, ArrowUpRight, WhatsAppIcon } from "@/components/Icons";
 
 export function generateStaticParams() {
@@ -79,7 +80,7 @@ export default async function InitiativeDetail({ params }) {
       </section>
 
       <section className="ini-ask">
-        <div className="container">
+        <div className="container ini-end-actions">
           <Reveal className="ini-ask-strip">
             <div>
               <p className="ini-eyebrow">{f.eyebrow}</p>
@@ -95,8 +96,11 @@ export default async function InitiativeDetail({ params }) {
               <WhatsAppIcon />{f.waButton}
             </a>
           </Reveal>
+          <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact embedded />
         </div>
       </section>
+
+      <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact />
 
       {cards.length > 0 && (
         <section className="section light">

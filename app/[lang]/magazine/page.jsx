@@ -7,6 +7,7 @@ import Tilt from "@/components/Tilt";
 import YearArchive from "@/components/YearArchive";
 import IssueReader from "@/components/IssueReader";
 import CtaBand from "@/components/CtaBand";
+import AdStrip from "@/components/AdStrip";
 import { ArrowUpRight } from "@/components/Icons";
 
 export async function generateMetadata({ params }) {
@@ -50,6 +51,7 @@ export default async function Magazine({ params }) {
           <YearArchive lang={lang} t={t} years={archiveYears} issues={t.issues} meta={issueMeta} />
         </div>
       </section>
+      <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} />
       <CtaBand t={t} />
     </>
   );

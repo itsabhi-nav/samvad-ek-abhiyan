@@ -28,6 +28,10 @@ export default function MagazineShelf({ lang, t, issues, quarters }) {
         <div className="shelf-actions">
           <Link className="btn btn--primary btn--lg" href={`${base}/magazine`}>{q.cta}<ArrowRight /></Link>
           <Link className="btn btn--ghost btn--lg" href={`${base}/magazine/${issues[0].id}`}>{t.ui2.readOnline}<ArrowUpRight /></Link>
+          <Link className="shelf-ad-link" href={`${base}/advertise`}>
+            <span>{lang === "hi" ? "विज्ञापन अवसर" : "Advertise in Samvad"}</span>
+            <ArrowUpRight />
+          </Link>
         </div>
       </div>
 
