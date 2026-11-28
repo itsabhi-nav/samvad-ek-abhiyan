@@ -11,7 +11,7 @@ export default function ExploreGrid({ lang, base }) {
         cards: [
           { href: "/initiatives", image: "/images/stock/gram-sabha.jpg", position: "50% 55%", kicker: "कार्य पहल", title: "पहल", text: "संसद, पंचायत और डिजिटल ग्राम विकास से जुड़े कार्य देखें।", action: "पहलें देखें" },
           { href: "/pathshaala", image: "/images/stock/school.jpg", position: "50% 50%", kicker: "सीखने की जगह", title: "पाठशाला", text: "संविधान और पंचायती राज को सरल वीडियो पाठों से समझें।", action: "सीखना शुरू करें" },
-          { href: "/advertise", image: "/images/stock/press.jpg", position: "50% 50%", kicker: "साझेदारी", title: "विज्ञापन और सहयोग", text: "समुदाय तक पहुँचने और संवाद के साथ काम करने के अवसर।", action: "सहयोग देखें" },
+          { href: "/advertise", image: "/images/stock/ad-partners.jpg", position: "50% 50%", kicker: "साझेदारी", title: "विज्ञापन और सहयोग", text: "समुदाय तक पहुँचने और संवाद के साथ काम करने के अवसर।", action: "सहयोग देखें" },
         ],
       }
     : {
@@ -20,7 +20,7 @@ export default function ExploreGrid({ lang, base }) {
         cards: [
           { href: "/initiatives", image: "/images/stock/gram-sabha.jpg", position: "50% 55%", kicker: "On the ground", title: "Initiatives", text: "Explore our work on parliamentary reform and digital village development.", action: "View initiatives" },
           { href: "/pathshaala", image: "/images/stock/school.jpg", position: "50% 50%", kicker: "Learn simply", title: "PathShaala", text: "Understand Parliament, the Constitution and Panchayati Raj through video lessons.", action: "Start learning" },
-          { href: "/advertise", image: "/images/stock/press.jpg", position: "50% 50%", kicker: "Work together", title: "Advertise & Partner", text: "Reach an engaged public audience through meaningful collaboration.", action: "Explore partnerships" },
+          { href: "/advertise", image: "/images/stock/ad-partners.jpg", position: "50% 50%", kicker: "Work together", title: "Advertise & Partner", text: "Reach an engaged public audience through meaningful collaboration.", action: "Explore partnerships" },
         ],
       };
 
