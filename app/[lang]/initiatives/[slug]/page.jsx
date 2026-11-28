@@ -8,6 +8,7 @@ import Reveal from "@/components/Reveal";
 import ShareBar from "@/components/ShareBar";
 import CtaBand from "@/components/CtaBand";
 import AdStrip from "@/components/AdStrip";
+import SubscribeStrip from "@/components/SubscribeStrip";
 import { ArrowLeft, ArrowUpRight, WhatsAppIcon } from "@/components/Icons";
 
 export function generateStaticParams() {
@@ -75,6 +76,10 @@ export default async function InitiativeDetail({ params }) {
                 </div>
               </div>
             )}
+            <div className="article-end-actions">
+              <SubscribeStrip t={t} className="strip--article" />
+              <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact embedded />
+            </div>
           </div>
         </div>
       </section>
@@ -96,11 +101,8 @@ export default async function InitiativeDetail({ params }) {
               <WhatsAppIcon />{f.waButton}
             </a>
           </Reveal>
-          <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact embedded />
         </div>
       </section>
-
-      <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} compact />
 
       {cards.length > 0 && (
         <section className="section light">

@@ -645,7 +645,7 @@ kbd { font: 400 0.72rem/1 var(--font-mono); padding: var(--space-2xs) var(--spac
 .ad-strip--article { margin-top: 0; min-height: 88px; }
 .ad-strip--article .btn { flex: none; }
 .ad-strip--article .btn svg { width: 15px; height: 15px; }
-.ini-end-actions { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr); align-items: stretch; gap: var(--space-md); }
+.ini-end-actions { display: block; }
 .ini-end-actions .ini-ask-strip { height: 100%; }
 .ini-end-actions .ad-strip { height: 100%; min-height: 100%; grid-template-columns: 72px minmax(0, 1fr) auto; }
 
