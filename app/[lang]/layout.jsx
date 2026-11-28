@@ -30,7 +30,12 @@ export async function generateMetadata({ params }) {
     metadataBase: getSiteUrl(),
     title: { default: title, template: `%s | ${title}` },
     ...metadata,
-    icons: { icon: "/images/logo.png" },
+    icons: {
+      icon: [
+        { url: "/favicon.png", type: "image/png", sizes: "256x256" },
+      ],
+      apple: "/favicon.png",
+    },
   };
 }
 
