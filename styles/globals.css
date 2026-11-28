@@ -894,7 +894,9 @@ main, .site-footer { transition: opacity 220ms var(--ease-out); }
   .timeline--grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40rem) {
-  .explore-card { min-height: 300px; border-radius: var(--radius); }
+  .explore-grid { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .explore-grid > [data-reveal] { min-width: 0; width: 100%; }
+  .explore-card { width: 100%; min-width: 0; min-height: 280px; border-radius: var(--radius); }
   .explore-card-content { inset: auto var(--space-md) var(--space-md); }
   .explore-card h3 { font-size: 1.45rem; }
   .explore-card p { font-size: var(--text-sm); }
