@@ -1,0 +1,68 @@
+import { getContent, site } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+import { initiativeCategories, sortedInitiatives } from "@/lib/initiatives";
+import Words from "@/components/Words";
+import Reveal from "@/components/Reveal";
+import InitiativesBrowser from "@/components/InitiativesBrowser";
+import CtaBand from "@/components/CtaBand";
+import { WhatsAppIcon } from "@/components/Icons";
+
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  const t = getContent(lang);
+  return pageMetadata({
+    lang,
+    title: t.initiativesPage.metaTitle,
+    description: t.initiativesPage.metaDesc,
+    path: "/initiatives",
+    image: "/images/stock/village-road.jpg",
+  });
+}
+
+export default async function Initiatives({ params }) {
+  const { lang } = await params;
+  const t = getContent(lang);
+  const p = t.initiativesPage;
+  const f = p.enquire;
+  const list = sortedInitiatives();
+  const wa = `https://wa.me/${site.phoneRaw}?text=${encodeURIComponent(`${f.title} — ${site.url}/initiatives`)}`;
+
+  return (
+    <>
+      <section
+        className="page-head page-head--img ini-hero"
+        style={{ "--img": "url('/images/stock/village-road.jpg')" }}
+      >
+        <div className="container ini-hero-grid">
+          <div className="ini-hero-copy">
+            <p className="eyebrow fade-in">{p.eyebrow}</p>
+            <h1><Words text={p.title} /></h1>
+            <p className="lead fade-in" style={{ "--d": "240ms" }}>{p.sub}</p>
+            <dl className="ini-hero-stats fade-in" style={{ "--d": "340ms" }}>
+              <div><dt>{p.statCount}</dt><dd className="num">{list.length}</dd></div>
+              <div><dt>{p.statAreas}</dt><dd className="num">{initiativeCategories.length}</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <InitiativesBrowser lang={lang} t={t} initiatives={list} categories={initiativeCategories} />
+
+      <section className="ini-contact-strip">
+        <div className="container ini-contact-inner">
+          <Reveal className="ini-contact-copy">
+            <h2>{p.contactTitle}</h2>
+            <p>{p.contactText}</p>
+          </Reveal>
+          <Reveal delay={0.08} className="ini-contact-action">
+            <a className="btn btn--primary btn--lg" href={wa} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon />{f.waButton}
+            </a>
+          </Reveal>
+        </div>
+      </section>
+
+      <CtaBand t={t} />
+    </>
+  );
+}

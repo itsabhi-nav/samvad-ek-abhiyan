@@ -76,6 +76,10 @@ export default function Header({ lang, t }) {
               {active(n.href) && <motion.i layoutId="nav-line" className="nav-line" transition={{ type: "spring", stiffness: 380, damping: 34 }} />}
             </Link>
           ))}
+          <Link href={`${base}/advertise`} aria-current={active("/advertise") ? "page" : undefined}>
+            <span>{t.advertise.navLabel}</span>
+            {active("/advertise") && <motion.i layoutId="nav-line" className="nav-line" transition={{ type: "spring", stiffness: 380, damping: 34 }} />}
+          </Link>
         </nav>
 
         <div className="header-actions">
@@ -87,22 +91,60 @@ export default function Header({ lang, t }) {
 
       <AnimatePresence>
         {menu && (
-          <motion.div id="mobile-menu" className="mobile-menu" onClick={(e) => e.target.closest("a") && setMenu(false)} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-            <nav aria-label="Mobile">
-              {[{ href: "", label: t.ui2.home }, ...t.nav].map((n, i) => (
-                <motion.div key={n.href} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i + 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-                  <Link href={base + n.href} aria-current={(n.href ? active(n.href) : pathname === base) ? "page" : undefined}>{n.label}</Link>
-                </motion.div>
-              ))}
-            </nav>
-            <div className="mobile-topics">
-              {categories.map((c) => <Link key={c.id} href={`${base}/stories?topic=${c.id}`} className="chip">{c.name[lang]}</Link>)}
-            </div>
-            <div className="mobile-actions">
-              <button className="btn btn--primary" onClick={() => { setMenu(false); openSubscribe(); }}>{t.ui.subscribe}</button>
-              <button className="btn btn--ghost" onClick={() => { setMenu(false); openSearch(); }}><SearchIcon />{t.ui2.search}</button>
-            </div>
-          </motion.div>
+          <>
+            <motion.button
+              type="button"
+              className="mobile-menu-backdrop"
+              aria-label={t.ui.menuClose || t.ui.menu}
+              onClick={() => setMenu(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            />
+            <motion.div
+              id="mobile-menu"
+              className="mobile-menu"
+              onClick={(e) => e.target.closest("a") && setMenu(false)}
+              initial={{ x: "100%", opacity: 0.98 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: "100%", opacity: 0.98 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="mobile-menu-head">
+                <div className="mobile-menu-brand">
+                  <img src="/images/logo.png" alt="" />
+                  <div>
+                    <strong>{t.brand.name}</strong>
+                    <span>{t.brand.tag}</span>
+                  </div>
+                </div>
+                <button type="button" className="mobile-menu-close" aria-label={t.ui.menuClose || t.ui.menu} onClick={() => setMenu(false)}>
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+                </button>
+              </div>
+              <div className="mobile-menu-language">{LangSwitch}</div>
+              <nav aria-label="Mobile">
+                {[{ href: "", label: t.ui2.home }, ...t.nav, { href: "/advertise", label: t.advertise.navLabel }].map((n, i) => (
+                  <motion.div key={n.href} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.025 * i + 0.1, duration: 0.32 }}>
+                    <Link href={base + n.href} aria-current={(n.href ? active(n.href) : pathname === base) ? "page" : undefined}>
+                      <span>{n.label}</span>
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 3.5 10 8l-4.5 4.5" /></svg>
+                    </Link>
+                  </motion.div>
+                ))}
+              </nav>
+              <div className="mobile-menu-section">
+                <span>{t.ui2.topics || "Topics"}</span>
+                <div className="mobile-topics">
+                  {categories.map((c) => <Link key={c.id} href={`${base}/stories?topic=${c.id}`} className="chip">{c.name[lang]}</Link>)}
+                </div>
+              </div>
+              <div className="mobile-actions">
+                <button className="btn btn--primary" onClick={() => { setMenu(false); openSubscribe(); }}>{t.ui.subscribe}</button>
+                <button className="btn btn--ghost" onClick={() => { setMenu(false); openSearch(); }}><SearchIcon />{t.ui2.search}</button>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

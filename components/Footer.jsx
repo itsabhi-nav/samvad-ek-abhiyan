@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/content";
 import { categories } from "@/lib/stories";
-import SubscribeButton from "./SubscribeButton";
+import { FacebookIcon, InstagramIcon, WhatsAppIcon, XIcon } from "./Icons";
 
 export default function Footer({ lang, t }) {
   const base = `/${lang}`;
@@ -14,12 +14,8 @@ export default function Footer({ lang, t }) {
               <img className="brand-logo" src="/images/logo.png" alt="" width="88" height="64" />
               <span className="brand-text"><b>{t.brand.name}</b><span>{t.brand.tag}</span></span>
             </Link>
-            <p className="footer-tag">{t.footer.tag}</p>
           </div>
-          <div className="footer-sub">
-            <p className="footer-statement">{t.footer.statement}</p>
-            <div><SubscribeButton label={t.ui.subscribe} /></div>
-          </div>
+          <p className="footer-tag footer-tag--statement">{t.footer.tag}</p>
         </div>
 
         <div className="footer-grid">
@@ -39,7 +35,13 @@ export default function Footer({ lang, t }) {
             <ul>
               <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
               <li><a href={`tel:+${site.phoneRaw}`} className="num">{site.phone}</a></li>
-              {site.address[lang].map((l) => <li key={l} className="muted">{l}</li>)}
+              <li><address className="footer-address">{site.address[lang].map((l) => <span key={l}>{l}</span>)}</address></li>
+              <li className="footer-social" aria-label="Social media">
+                <a className="footer-social-btn" href={site.social.twitter} target="_blank" rel="noopener noreferrer" aria-label="X / Twitter"><XIcon /></a>
+                <a className="footer-social-btn" href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramIcon /></a>
+                <a className="footer-social-btn" href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookIcon /></a>
+                <a className="footer-social-btn" href={`https://wa.me/${site.phoneRaw}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><WhatsAppIcon /></a>
+              </li>
             </ul>
           </div>
         </div>
@@ -47,7 +49,9 @@ export default function Footer({ lang, t }) {
         <div className="footer-base">
           <span>© {new Date().getFullYear()} {t.brand.name} – {t.brand.tag}. {t.footer.rights}.</span>
           <span>{t.footer.rni}: {site.rni}</span>
-          <Link href={`${base}/credits`} className="link">{t.ui2.photoCredits}</Link>
+          <a href={site.codewizardUrl} target="_blank" rel="noopener noreferrer" className="footer-credit">
+            {lang === "hi" ? "डिज़ाइन और विकास: CodeWizard" : "Designed and developed by CodeWizard"}
+          </a>
         </div>
       </div>
     </footer>

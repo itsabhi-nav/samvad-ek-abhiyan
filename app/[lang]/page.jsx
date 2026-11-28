@@ -9,7 +9,7 @@ import StoryCard from "@/components/StoryCard";
 import FocusShowcase from "@/components/FocusShowcase";
 import MagazineShelf from "@/components/MagazineShelf";
 import TopicsBento from "@/components/TopicsBento";
-import CampaignRail from "@/components/CampaignRail";
+import ExploreGrid from "@/components/ExploreGrid";
 import CtaBand from "@/components/CtaBand";
 import Reveal from "@/components/Reveal";
 import { ArrowRight } from "@/components/Icons";
@@ -85,7 +85,7 @@ export default async function Home({ params }) {
 
       <Standard t={t} />
 
-      <CampaignRail theme="light" title={t.workHome.title} sub={t.workHome.sub} items={t.work} labels={{ prev: t.about.scrollPrev, next: t.about.scrollNext }} />
+      <ExploreGrid lang={lang} base={base} />
 
       <CtaBand t={t} />
     </>

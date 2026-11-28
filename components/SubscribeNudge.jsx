@@ -22,7 +22,7 @@ export default function SubscribeNudge({ t, onOpen, blocked }) {
   }, []);
 
   useEffect(() => {
-    const targets = [...document.querySelectorAll(".cta, .strip, .site-footer")];
+    const targets = [...document.querySelectorAll(".cta, .strip, .site-footer, .ini-ask, .ini-contact-strip, .ps-grid")];
     if (!targets.length) return;
     const seen = new Set();
     const io = new IntersectionObserver((es) => {
@@ -34,7 +34,7 @@ export default function SubscribeNudge({ t, onOpen, blocked }) {
   }, [pathname]);
 
   const close = () => { setGone(true); try { sessionStorage.setItem("samvad-nudge", String(Date.now())); } catch {} };
-  const show = ready && deep && !gone && !covered && !blocked && !pathname.includes("/contact");
+  const show = ready && deep && !gone && !covered && !blocked && !pathname.includes("/contact") && !pathname.includes("/initiatives") && !pathname.includes("/pathshaala");
 
   return (
     <AnimatePresence>

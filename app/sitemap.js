@@ -1,4 +1,5 @@
 import { content, LANGS } from "@/lib/content";
+import { initiatives } from "@/lib/initiatives";
 import { people } from "@/lib/people";
 import { stories } from "@/lib/stories";
 import { getSiteUrl } from "@/lib/seo";
@@ -9,10 +10,14 @@ export default function sitemap() {
     "",
     "/about",
     "/stories",
+    "/initiatives",
+    "/pathshaala",
+    "/advertise",
     "/magazine",
     "/contact",
     "/credits",
     ...stories.map((story) => `/stories/${story.slug}`),
+    ...initiatives.map((initiative) => `/initiatives/${initiative.slug}`),
     ...people.map((person) => `/about/${person.slug}`),
     ...content.en.issues.map((issue) => `/magazine/${issue.id}`),
   ];
