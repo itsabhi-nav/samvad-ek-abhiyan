@@ -46,8 +46,8 @@ export default function SubscribeForm({ t, mode = "subscribe", initialEmail = ""
     setErr(e);
     if (Object.keys(e).length) { document.getElementById(`${id}-${Object.keys(e)[0]}`)?.focus(); return; }
     setState("sending");
-    await (isSub ? submitSubscriber({ ...v, source, lang: t.lang }) : submitEnquiry(v));
-    setState("done");
+    const r = await (isSub ? submitSubscriber({ ...v, source, lang: t.lang }) : submitEnquiry(v));
+    setState(r?.ok ? "done" : "error");
   }
 
   if (state === "done") {
@@ -61,6 +61,7 @@ export default function SubscribeForm({ t, mode = "subscribe", initialEmail = ""
   }
   return (
     <form className={`form ${compact ? "form--compact" : ""}`} onSubmit={onSubmit} noValidate>
+      {state === "error" && <p className="err" role="alert">{f.unavailable || "Could not save right now. Please try again."}</p>}
       <Field id={`${id}-name`} label={f.name} error={err.name}>
         <input id={`${id}-name`} autoComplete="name" value={v.name} onChange={set("name")} autoFocus={autoFocus && !initialEmail} />
       </Field>
