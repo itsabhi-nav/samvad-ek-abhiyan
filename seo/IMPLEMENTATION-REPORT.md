@@ -117,3 +117,38 @@ Implemented in `lib/schema.js`, rendered by `components/JsonLd.jsx`.
 - Author profile pages for story bylines (needs bios).
 - Image format conversion.
 - Backlink outreach (needs human approval).
+
+## 12. v2 spec additions (2026-12-01)
+
+Cross-checked against `final_claude_seo.md`. Added:
+
+| Item | Change | File |
+|---|---|---|
+| Image sitemap | `images` array on story/initiative/person/issue entries (38 image entries) | `app/sitemap.js` |
+| Honest lastmod | Emitted only for real story dates (18), removed fabricated defaults | `app/sitemap.js` |
+| Static caching | `Cache-Control` for `/images`, `/issues`, `/documents` | `next.config.mjs` |
+| Conversion tracking | `track()` helper + global click events (WhatsApp, downloads, credit) + form submit events | `lib/analytics.js`, `components/AnalyticsEvents.jsx`, `components/SubscribeForm.jsx`, `app/[lang]/layout.jsx` |
+| Task tracker | Full P0–P3 status table | `seo/TASKS.md` |
+| Decisions log | Assumptions and defaults | `seo/DECISIONS-LOG.md` |
+| Baseline | Pre/post measured state | `seo/BASELINE.md` |
+| Owner actions | Exact manual steps | `seo/OWNER-ACTIONS.md` |
+| Keyword map | Spec columns, 56 rows | `seo/KEYWORD-MAPPING.csv` |
+| Growth strategy | Marked FINAL; reputation, AI visibility, cadence added | `seo/SEO-GROWTH-STRATEGY.md` |
+
+### Validation (v2)
+
+- `next build` — pass (exit 0).
+- sitemap.xml — 56 URLs, 38 `image:loc`, 18 `lastmod`.
+- 404 — live unknown localized path returns HTTP 404.
+- www → apex — single 301 hop.
+- `/` → `/en` — single 308 hop.
+- All sitemap URLs return 200 (live check against Netlify IP).
+- Titles/descriptions — unique per page; brand suffix present.
+- JSON-LD — 234 blocks, 0 parse errors.
+
+### Still not applicable / pending
+
+- FAQPage / HowTo schema: no visible matching content (PathShaala steps exist in data but are not rendered).
+- LocalBusiness as a separate node: avoided to prevent duplicate entity; address already in `NewsMediaOrganization`.
+- Privacy/Terms: legal text requires owner approval (outline in `OWNER-ACTIONS.md`).
+- Deploy-preview noindex: needs Netlify account config.

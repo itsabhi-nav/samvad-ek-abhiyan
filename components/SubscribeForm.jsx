@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { submitEnquiry, submitSubscriber } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { CheckIcon } from "./Icons";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -48,6 +49,7 @@ export default function SubscribeForm({ t, mode = "subscribe", initialEmail = ""
     setState("sending");
     await (isSub ? submitSubscriber({ ...v, source, lang: t.lang }) : submitEnquiry(v));
     setState("done");
+    track(isSub ? "subscribe_submit" : "contact_submit", { source, lang: t.lang });
   }
 
   if (state === "done") {

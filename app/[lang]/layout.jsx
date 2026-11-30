@@ -11,6 +11,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import Analytics from "@/components/Analytics";
+import AnalyticsEvents from "@/components/AnalyticsEvents";
 
 const geist = Geist({ subsets: ["latin"], variable: "--f-geist", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--f-fraunces", display: "swap" });
@@ -85,6 +86,7 @@ export default async function RootLayout({ children, params }) {
           <Footer lang={lang} t={t} />
         </Providers>
         <Analytics />
+        <AnalyticsEvents />
       </body>
     </html>
   );

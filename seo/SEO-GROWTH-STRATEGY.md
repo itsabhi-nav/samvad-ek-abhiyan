@@ -1,5 +1,6 @@
 # SEO Growth Strategy — Samvad – Ek Abhiyaan
 
+**Status:** FINAL (supersedes the Stage 1 draft)
 **Date:** 2026-12-01
 
 ## 1. Position
@@ -44,3 +45,27 @@ Samvad is not a general news site. It is a **bilingual, field-grounded publicati
 
 ## 6. Realistic expectations
 SEO is compounding. Expect indexing within days, early impressions within weeks, and meaningful organic traffic over 3–6 months of consistent publishing. No one can guarantee rankings.
+
+## 7. Reputation and review strategy
+- Ask real readers, partners and contributors for genuine reviews/mentions only after a real interaction. No incentives for positive reviews, no fabricated reviews.
+- Keep brand NAP and description identical across Google Business Profile, social profiles and directories.
+- Monitor brand mentions (Google Alerts for "Samvad Ek Abhiyaan", "संवाद एक अभियान", "Samvad Bilaspur"). Respond to feedback honestly; correct errors publicly.
+- Do not invent ratings, awards or testimonials. If none exist, leave them out.
+
+## 8. AI search visibility monitoring
+AI answer engines do not expose ranking data. Measure only what is observable:
+- **Referral traffic:** GA4 → Traffic acquisition → filter referrers containing `chatgpt.com`, `perplexity.ai`, `copilot.microsoft.com`, `gemini.google.com`, `claude.ai`.
+- **Fixed prompt set (run monthly):** e.g. "What is Samvad Ek Abhiyaan?", "Which Hindi magazine covers panchayati raj?", "Explain the Gram Sabha". Record whether Samvad is mentioned/cited and whether the facts are correct.
+- **Brand mention tracking:** manual search of the brand name plus a key topic.
+- **Consistency check:** name, address, phone, founding year and description should match the site and schema.
+- Separate measured data (analytics) from manual observation (prompt tests). Never claim access to private AI ranking data.
+
+## 9. Ongoing cadence
+- **Weekly:** indexing problems, broken links, deploy status, major performance changes, new opportunities.
+- **Monthly:** Search Console queries/pages/CTR/position, keyword movement, content refresh list, conversions, competitor changes, AI prompt check.
+- **Quarterly:** full SEO audit, keyword strategy review, backlink quality review, content coverage review, schema review, strategy update.
+- Adjust cadence to team capacity; consistency matters more than volume.
+
+## 10. What is measured vs planned
+- **Measured:** build status, JSON-LD validity, sitemap/robots validity, live HTTP status, canonical/hreflang presence.
+- **Planned / pending:** rankings, traffic, impressions, backlinks, conversions — all `UNAVAILABLE` until Search Console and GA4 are connected and have accumulated data.
