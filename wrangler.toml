@@ -1,29 +1,35 @@
 name = "samvad-ek-abhiyan"
+main = ".open-next/worker.js"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Cloudflare Pages + Workers (OpenNext) app.
-# pages_build_output_dir = ".open-next"
-
-# --- D1 (SQLite) database. Create with:
-#   npx wrangler d1 create samvad
-# then paste the printed database_id below. Apply schema:
-#   npx wrangler d1 execute samvad --local  --file=db/schema.sql
-#   npx wrangler d1 execute samvad --remote --file=db/schema.sql
-#   npx wrangler d1 execute samvad --remote --file=db/seed.sql
-[[d1_databases]]
-binding = "DB"
-database_name = "samvad"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
-migrations_dir = "db/migrations"
-
-# --- R2 object storage (images + PDFs). Create bucket:
-#   npx wrangler r2 bucket create samvad-media
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "samvad-media"
+# Static assets (public/) + Next assets served by the Worker.
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
 
 [vars]
-# Non-secret public var. Put secrets in `.dev.vars` locally + Cloudflare dashboard:
-#   ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_SECRET
+# Non-secret public var. Secrets (ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_SECRET)
+# go in Cloudflare dashboard -> Worker -> Settings -> Variables, or in `.dev.vars` locally.
 SITE_URL = "https://www.samvad.codewizard.online"
+
+# ============================================================================
+# D1 (SQLite) — ENABLE LATER (frontend-first deploy keeps this off)
+# 1) npx wrangler d1 create samvad
+# 2) uncomment the 4 lines below and paste the printed database_id
+# 3) npx wrangler deploy
+# ============================================================================
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "samvad"
+# database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+# migrations_dir = "db/migrations"
+
+# ============================================================================
+# R2 (images + PDFs) — ENABLE LATER
+# 1) npx wrangler r2 bucket create samvad-media
+# 2) uncomment below
+# ============================================================================
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "samvad-media"
