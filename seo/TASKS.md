@@ -20,7 +20,7 @@ Priority: P0 (blocks indexing / high impact, low effort) → P3 (nice to have)
 | T11 | 2 | Security headers + remove X-Powered-By | P1 | M | L | Completed | `next.config.mjs` | |
 | T12 | 2 | Static asset caching headers | P2 | M | L | Completed | `next.config.mjs` | images/issues/documents |
 | T13 | 2 | Faceted/query-param handling (no crawl trap) | P1 | M | L | Completed | canonical on `/stories` etc. | `?category=` canonicalises to base page |
-| T14 | 2 | Staging/preview protection (noindex) | P2 | M | M | Requires external access | Netlify deploy previews | See OWNER-ACTIONS |
+| T14 | 2 | Staging/preview protection (noindex) | P2 | M | M | Completed | `netlify.toml` | `X-Robots-Tag: noindex` on preview/branch deploys; verify on next preview |
 | T15 | 2 | www/non-www + trailing-slash consistency | P1 | M | L | Completed | Netlify primary domain | www → apex 301 verified |
 
 ## On-page SEO

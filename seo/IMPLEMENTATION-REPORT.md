@@ -126,7 +126,8 @@ Cross-checked against `final_claude_seo.md`. Added:
 |---|---|---|
 | Image sitemap | `images` array on story/initiative/person/issue entries (38 image entries) | `app/sitemap.js` |
 | Honest lastmod | Emitted only for real story dates (18), removed fabricated defaults | `app/sitemap.js` |
-| Static caching | `Cache-Control` for `/images`, `/issues`, `/documents` | `next.config.mjs` |
+| Static caching | `Cache-Control` for `/images`, `/issues`, `/documents` | `next.config.mjs`, `netlify.toml` |
+| Preview protection | `X-Robots-Tag: noindex` on deploy-preview/branch deploys | `netlify.toml` |
 | Conversion tracking | `track()` helper + global click events (WhatsApp, downloads, credit) + form submit events | `lib/analytics.js`, `components/AnalyticsEvents.jsx`, `components/SubscribeForm.jsx`, `app/[lang]/layout.jsx` |
 | Task tracker | Full P0–P3 status table | `seo/TASKS.md` |
 | Decisions log | Assumptions and defaults | `seo/DECISIONS-LOG.md` |

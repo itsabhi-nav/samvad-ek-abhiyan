@@ -68,19 +68,9 @@ Do not publish legal text without owner/legal review.
 - Convert large JPEGs to WebP/AVIF with fallbacks; add explicit width/height where missing.
 - Largest current image ≈ 371 KB; `public/images` ≈ 6 MB.
 
-## 8. Staging / deploy-preview protection (P2 — optional)
+## 8. Staging / deploy-preview protection (P2 — done, verify)
 
-Netlify deploy previews (`*.netlify.app`) can be indexed. If you want them protected, add to `netlify.toml`:
-
-```toml
-[context.deploy-preview]
-  [[context.deploy-preview.headers]]
-    for = "/*"
-    [context.deploy-preview.headers.values]
-      X-Robots-Tag = "noindex"
-```
-
-Test on a preview deploy before relying on it. Production must stay indexable.
+`netlify.toml` now sends `X-Robots-Tag: noindex` on deploy-preview and branch deploys. Production (`main`) is unaffected. After the next push, open a preview deploy and confirm the header is present; confirm production is still indexable.
 
 ## 9. Backlinks / digital PR (P3 — approval required)
 
