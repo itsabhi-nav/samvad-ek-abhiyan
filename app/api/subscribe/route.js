@@ -25,7 +25,15 @@ export async function POST(req) {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = await getCloudflareContext();
     const DB = await db(env);
-    if (!DB) return NextResponse.json({ ok: false, error: "database not configured" }, { status: 503 });
+    if (!DB) {
+      // Frontend-first deploy: D1 not created yet. Don't break the form.
+      // Set STRICT_FORMS=1 once D1 is live to reject instead of no-op.
+      console.warn("[subscribe] DB not configured — submission not stored", { email, name, lang: data.lang });
+      if (process.env.STRICT_FORMS === "1") {
+        return NextResponse.json({ ok: false, error: "database not configured" }, { status: 503 });
+      }
+      return NextResponse.json({ ok: true, stored: false });
+    }
     await DB.prepare(
       `INSERT INTO subscribers (id,name,email,phone,address,consent,lang,source,created_at)
        VALUES (?,?,?,?,?,?,?,?,datetime('now'))
