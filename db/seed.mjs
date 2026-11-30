@@ -29,8 +29,16 @@ function mergeLang(hiArr = [], enArr = [], key = "id") {
 const both = (hi, en, field) => ({ hi: hi?.[field] ?? null, en: en?.[field] ?? null });
 
 // ---------- site_settings ----------
+const ENV_SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "").trim();
+if (!ENV_SITE_URL) {
+  console.warn("[seed] SITE_URL not set — seeded site.url will be omitted. Pass SITE_URL=https://your-domain when seeding.");
+}
+const seededSite = { ...site };
+if (ENV_SITE_URL) seededSite.url = ENV_SITE_URL;
+else delete seededSite.url;
+
 const settings = {
-  site,
+  site: seededSite,
   "content.hi": content.hi,
   "content.en": content.en,
   issueMeta,

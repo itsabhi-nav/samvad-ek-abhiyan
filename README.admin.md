@@ -41,10 +41,11 @@ npx wrangler d1 execute samvad --remote --file=db/schema.sql
 node db/seed.mjs > db/seed.sql
 npx wrangler d1 execute samvad --remote --file=db/seed.sql
 
-# 7. secrets (local file, gitignored) + Cloudflare dashboard
-cp .dev.vars.example .dev.vars        # edit ADMIN_USERNAME / ADMIN_PASSWORD / SESSION_SECRET
-# Cloudflare dashboard -> Pages/Workers -> Settings -> Environment variables (secrets):
-#   ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_SECRET   (NEVER NEXT_PUBLIC_*)
+# 7. secrets + site URL (local file, gitignored) + Cloudflare dashboard
+cp .env.example .env.local           # edit SITE_URL + NEXT_PUBLIC_SITE_URL (same value) + admin secrets
+# Cloudflare dashboard -> Workers -> Settings -> Variables (secrets):
+#   SITE_URL, NEXT_PUBLIC_SITE_URL, ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_SECRET
+#   (ADMIN_* must NEVER be NEXT_PUBLIC_*)
 
 # 8. Cloudflare Pages + OpenNext
 npm i -D @opennextjs/cloudflare wrangler

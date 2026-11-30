@@ -9,9 +9,11 @@ directory = ".open-next/assets"
 binding = "ASSETS"
 
 [vars]
-# Non-secret public var. Secrets (ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_SECRET)
-# go in Cloudflare dashboard -> Worker -> Settings -> Variables, or in `.dev.vars` locally.
-SITE_URL = "https://www.samvad.codewizard.online"
+# No values hardcoded here on purpose.
+# Set SITE_URL / NEXT_PUBLIC_SITE_URL + admin secrets in:
+#   - Cloudflare dashboard -> Worker -> Settings -> Variables  (runtime + builds)
+#   - .env.local                                               (local build/dev)
+#   - .dev.vars                                                (local wrangler dev)
 
 # ============================================================================
 # D1 (SQLite) — ENABLE LATER (frontend-first deploy keeps this off)
