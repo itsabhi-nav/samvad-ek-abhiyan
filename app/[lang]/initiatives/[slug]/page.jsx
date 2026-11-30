@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { LANGS, getContent, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { getInitiative, getInitiativeCategory, sortedInitiatives } from "@/lib/initiatives";
+import { breadcrumbSchema, creativeWorkSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
 import Reveal from "@/components/Reveal";
 import ShareBar from "@/components/ShareBar";
@@ -25,6 +27,7 @@ export async function generateMetadata({ params }) {
     description: x.excerpt[lang],
     path: `/initiatives/${slug}`,
     image: x.image,
+    imageAlt: x.title[lang],
     type: "article",
   });
 }
@@ -42,9 +45,21 @@ export default async function InitiativeDetail({ params }) {
   const related = all.filter((k) => k.slug !== x.slug && k.category === x.category).slice(0, 3);
   const fallback = all.filter((k) => k.slug !== x.slug && !related.includes(k)).slice(0, 3 - related.length);
   const cards = [...related, ...fallback];
+  const initiativesLabel = t.nav.find((n) => n.href === "/initiatives")?.label ?? "Initiatives";
+  const breadcrumbs = [
+    { name: t.ui2.home, path: `/${lang}` },
+    { name: initiativesLabel, path: `/${lang}/initiatives` },
+    { name: x.title[lang], path: `/${lang}/initiatives/${x.slug}` },
+  ];
 
   return (
     <>
+      <JsonLd
+        data={[
+          creativeWorkSchema({ lang, initiative: x, categoryName: c.name[lang] }),
+          breadcrumbSchema(breadcrumbs),
+        ]}
+      />
       <section className="page-head page-head--img ini-detail-hero" style={{ "--img": `url(${x.image})` }}>
         <div className="container ini-detail-grid">
           <div className="ini-detail-copy">
@@ -69,7 +84,7 @@ export default async function InitiativeDetail({ params }) {
                 <div className="ini-gallery-grid">
                   {x.gallery.map((item) => (
                     <figure key={item.src}>
-                      <img src={item.src} alt="" loading="lazy" />
+                      <img src={item.src} alt={item.caption[lang]} loading="lazy" />
                       <figcaption>{item.caption[lang]}</figcaption>
                     </figure>
                   ))}
@@ -114,7 +129,7 @@ export default async function InitiativeDetail({ params }) {
               {cards.map((k, i) => (
                 <Reveal key={k.slug} delay={i * 0.06}>
                   <Link className="ini-related-card" href={`/${lang}/initiatives/${k.slug}`}>
-                    <div className="ini-related-media"><img src={k.image} alt="" loading="lazy" /></div>
+                    <div className="ini-related-media"><img src={k.image} alt={k.title[lang]} loading="lazy" /></div>
                     <span className="story-cat">{getInitiativeCategory(k.category).name[lang]}</span>
                     <h3>{k.title[lang]}</h3>
                     <span className="ini-card-cta">{p.read}<ArrowUpRight /></span>

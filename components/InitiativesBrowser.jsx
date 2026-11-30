@@ -65,7 +65,7 @@ function Browser({ lang, t, initiatives, categories }) {
                 <motion.article key={x.slug} layout initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }} className="ini-card">
                   <Link className="ini-card-link" href={`/${lang}/initiatives/${x.slug}`}>
                     <div className="ini-card-media">
-                      <img src={x.image} alt="" loading="lazy" />
+                      <img src={x.image} alt={x.title[lang]} loading="lazy" />
                       <span className="ini-card-index num">{String(i + 1).padStart(2, "0")}</span>
                     </div>
                     <div className="ini-card-body">

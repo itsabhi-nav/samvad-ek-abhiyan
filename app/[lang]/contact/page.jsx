@@ -1,5 +1,7 @@
 import { getContent, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/Reveal";
 import Words from "@/components/Words";
 import SubscribeForm from "@/components/SubscribeForm";
@@ -7,7 +9,7 @@ import SubscribeForm from "@/components/SubscribeForm";
 export async function generateMetadata({ params }) {
   const { lang } = await params;
   const t = getContent(lang);
-  return pageMetadata({ lang, title: t.nav[3].label, description: t.contact.sub, path: "/contact", image: "/images/stock/night-road.jpg" });
+  return pageMetadata({ lang, title: t.contact.title, description: t.contact.sub, path: "/contact", image: "/images/stock/night-road.jpg", imageAlt: t.contact.title });
 }
 
 export default async function Contact({ params }) {
@@ -15,8 +17,17 @@ export default async function Contact({ params }) {
   const t = getContent(lang);
   const c = t.contact, c2 = t.contact2;
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.en.join(", "))}`;
+  const contactLabel = t.nav.find((n) => n.href === "/contact")?.label ?? c.title;
+  const structuredData = [
+    webPageSchema({ lang, name: c.title, description: c.sub, path: "/contact", type: "ContactPage" }),
+    breadcrumbSchema([
+      { name: t.ui2.home, path: `/${lang}` },
+      { name: contactLabel, path: `/${lang}/contact` },
+    ]),
+  ];
   return (
     <>
+      <JsonLd data={structuredData} />
       <section className="page-head page-head--img" style={{ "--img": "url(/images/stock/night-road.jpg)" }}>
         <div className="container">
           <h1><Words text={c.title} /></h1>

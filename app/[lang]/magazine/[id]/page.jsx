@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LANGS, content, getContent, issueMeta, issuePreviews } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, issueSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Tilt from "@/components/Tilt";
 import IssueReader from "@/components/IssueReader";
 import PagePreviews from "@/components/PagePreviews";
@@ -14,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { lang, id } = await params;
   const is = getContent(lang).issues.find((i) => i.id === id);
-  return is ? pageMetadata({ lang, title: `${is.title} (${is.period})`, description: is.text, path: `/magazine/${id}`, image: is.cover }) : {};
+  return is ? pageMetadata({ lang, title: `${is.title} (${is.period})`, description: is.text, path: `/magazine/${id}`, image: is.cover, imageAlt: is.title }) : {};
 }
 
 export default async function Issue({ params }) {
@@ -30,12 +32,19 @@ export default async function Issue({ params }) {
     { l: t.ui.pages, v: String(is.pages) },
     { l: "", v: t.ui.hindiTag },
   ];
+  const magazineLabel = t.nav.find((n) => n.href === "/magazine")?.label ?? "Magazine";
+  const breadcrumbs = [
+    { name: t.ui2.home, path: `/${lang}` },
+    { name: magazineLabel, path: `/${lang}/magazine` },
+    { name: is.title, path: `/${lang}/magazine/${is.id}` },
+  ];
   return (
     <>
+      <JsonLd data={[issueSchema({ lang, issue: is }), breadcrumbSchema(breadcrumbs)]} />
       <section className="page-head page-head--spot page-head--compact">
         <div className="container spot-grid">
           <div>
-            <Link className="back-link" href={`/${lang}/magazine`}><ArrowLeft />{t.nav[1].label}</Link>
+            <Link className="back-link" href={`/${lang}/magazine`}><ArrowLeft />{t.nav.find((n) => n.href === "/magazine")?.label ?? "Magazine"}</Link>
             <span className="tag tag--accent">Q{q}, {t.quarterly.q[q - 1]} {is.year}</span>
             <h1 className="issue-title">{is.title}</h1>
             <p className="lead">{is.text}</p>

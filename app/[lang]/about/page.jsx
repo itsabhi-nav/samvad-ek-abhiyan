@@ -1,5 +1,7 @@
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
 import Reveal from "@/components/Reveal";
 import CampaignRail from "@/components/CampaignRail";
@@ -28,7 +30,7 @@ const journeyImages = {
 export async function generateMetadata({ params }) {
   const { lang } = await params;
   const t = getContent(lang);
-  return pageMetadata({ lang, title: t.nav[2].label, description: t.about.sub, path: "/about", image: "/images/stock/parliament.jpg" });
+  return pageMetadata({ lang, title: t.about.title, description: t.about.sub, path: "/about", image: "/images/stock/parliament.jpg", imageAlt: t.about.title });
 }
 
 export default async function About({ params }) {
@@ -39,8 +41,17 @@ export default async function About({ params }) {
   const base = `/${lang}`;
   const founder = getFounder();
   const team = getTeam();
+  const aboutLabel = t.nav.find((n) => n.href === "/about")?.label ?? a.title;
+  const structuredData = [
+    webPageSchema({ lang, name: a.title, description: a.sub, path: "/about", type: "AboutPage" }),
+    breadcrumbSchema([
+      { name: t.ui2.home, path: `/${lang}` },
+      { name: aboutLabel, path: `/${lang}/about` },
+    ]),
+  ];
   return (
     <>
+      <JsonLd data={structuredData} />
       <section className="page-head page-head--img page-head--compact" style={{ "--img": "url(/images/stock/parliament.jpg)" }}>
         <div className="container">
           <h1><Words text={a.title} /></h1>
