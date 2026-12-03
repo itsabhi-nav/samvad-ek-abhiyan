@@ -1746,14 +1746,14 @@ Update this table after every milestone. Keep commits short.
 | Milestone | Status | Commit | Notes |
 |---|---|---|---|
 | M0 Preflight | ✅ verified | — | branch `backend-wip`, build passes, wrangler not logged in |
-| M1 Schema (`login_attempts`) | ⬜ not started | — | |
-| M2 Cloudflare context + DB helpers | ⬜ not started | — | |
-| M3 Auth hardening | ⬜ not started | — | |
-| M4 Entity registry | ⬜ not started | — | |
-| M5 Admin UI | ⬜ not started | — | |
-| M6 Admin API routes | ⬜ not started | — | |
-| M7 Public D1 wiring | ⬜ not started | — | |
-| M8 Local testing | ⬜ not started | — | |
+| M1 Schema (`login_attempts`) | ✅ done | `5dbdc36` | table + migration + schema test |
+| M2 Cloudflare context + DB helpers | ✅ done | `ff82264` | safe context, D1/R2 helpers, admin headers |
+| M3 Auth hardening | ✅ done | `f5d1a7e` | PBKDF2, signed session, CSRF, rate limiting |
+| M4 Entity registry | ✅ done | `6180fb6` | validation + display helpers |
+| M5 Admin UI | ✅ done | `1f61d66` | dashboard, lists, forms, media/settings/audit |
+| M6 Admin API routes | ✅ done | `5b6dc3c` | save/delete/upload/export/mark-read + media proxy |
+| M7 Public D1 wiring | ✅ done | `03a1202` | store adapter + public pages, dynamic sitemap/llms |
+| M8 Local testing | 🟨 partly | — | build + static-fallback smoke tests pass; D1 CRUD pending |
 | M9 Deploy | ⬜ blocked | — | needs `npx wrangler login`, D1 id, R2 bucket, secrets |
 | M10 Cutover | ⬜ blocked | — | owner approval + DNS |
 
