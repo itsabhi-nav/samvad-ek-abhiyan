@@ -61,3 +61,11 @@ Local dev with bindings: `npx wrangler dev` or `npm run dev` (D1 `--local` seede
 
 ## Auth
 Single admin. Set `ADMIN_USERNAME` (default `admin`), `ADMIN_PASSWORD`, `SESSION_SECRET` in env (**server-only**). `/admin` + `/api/admin/*` require a signed `admin_session` cookie. Password compare is timing-safe; cookie `HttpOnly; Secure; SameSite=Lax`. Add CSRF + login rate-limiting before production. Multi-user (`admins` table, password hashing) is optional later.
+
+> **Status:** the above is the original scaffold note. The production plan upgrades this to
+> PBKDF2 hashing + CSRF + login rate limiting; see `BACKEND-PLAN.md` M3.
+>
+> **Existing databases:** apply `db/migrations/0002_login_attempts.sql` once:
+> ```bash
+> npx wrangler d1 execute samvad --remote --file=db/migrations/0002_login_attempts.sql
+> ```
