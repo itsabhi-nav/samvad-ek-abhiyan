@@ -1,5 +1,9 @@
 # Samvad Admin — Cloudflare scaffold
 
+> **Full end-to-end plan / handoff:** [`BACKEND-PLAN.md`](./BACKEND-PLAN.md) — read this first.
+> It covers current state, milestones M1–M10, exact files, schema, auth, API contracts,
+> local tests, deployment commands, risks, and rollback.
+
 All-Cloudflare, $0 target: **Next.js app on Cloudflare Pages/Workers (OpenNext) + D1 (SQLite) + R2 + admin.**
 
 ## What this scaffold already includes (verified locally)
