@@ -1,16 +1,64 @@
 import { NextResponse } from "next/server";
-import { checkCredentials, createSessionToken, sessionCookie } from "@/lib/auth";
+import {
+  adminConfigured,
+  checkCredentials,
+  createSessionToken,
+  sessionCookie,
+  loginRateLimited,
+  recordLoginAttempt,
+  getClientIp,
+} from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+function wantsJson(req) {
+  return (req.headers.get("accept") || "").includes("application/json");
+}
+
+function redirect(req, path) {
+  const res = NextResponse.redirect(new URL(path, req.url), { status: 303 });
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
+function safeNext(value) {
+  const s = String(value || "");
+  return s.startsWith("/admin") && !s.startsWith("//") ? s : "/admin";
+}
 
 export async function POST(req) {
-  const form = await req.formData().catch(() => null);
-  const username = (form?.get("username") ?? "").toString();
-  const password = (form?.get("password") ?? "").toString();
-
-  if (!(await checkCredentials(username, password))) {
-    return NextResponse.redirect(new URL("/admin/login?error=1", req.url), { status: 303 });
+  if (!adminConfigured()) {
+    return wantsJson(req)
+      ? NextResponse.json({ error: "admin not configured" }, { status: 503 })
+      : redirect(req, "/admin/login?error=config");
   }
-  const token = await createSessionToken();
-  const res = NextResponse.redirect(new URL("/admin", req.url), { status: 303 });
+
+  const form = await req.formData().catch(() => null);
+  const username = String(form?.get("username") ?? "").trim();
+  const password = String(form?.get("password") ?? "");
+  const next = safeNext(form?.get("next"));
+  const ip = getClientIp(req);
+
+  if (await loginRateLimited(ip, username)) {
+    return wantsJson(req)
+      ? NextResponse.json({ error: "too many attempts" }, { status: 429 })
+      : redirect(req, "/admin/login?error=rate");
+  }
+
+  const ok = await checkCredentials(username, password);
+  await recordLoginAttempt(ip, username, ok);
+
+  if (!ok) {
+    return wantsJson(req)
+      ? NextResponse.json({ error: "invalid credentials" }, { status: 401 })
+      : redirect(req, "/admin/login?error=1");
+  }
+
+  const token = await createSessionToken(username);
+  const res = wantsJson(req)
+    ? NextResponse.json({ ok: true })
+    : NextResponse.redirect(new URL(next, req.url), { status: 303 });
   res.headers.append("Set-Cookie", sessionCookie(token));
+  res.headers.set("Cache-Control", "no-store");
   return res;
 }

@@ -1,18 +1,29 @@
 // Protected health check: confirms admin auth + D1 binding work.
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/auth";
+import { requireAdminApi } from "@/lib/auth";
+import { getDB } from "@/lib/cf";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req) {
-  if (!(await isAdmin(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  let db = "unknown";
-  try {
-    // @ts-ignore - Cloudflare context; see README.admin.md
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const { env } = await getCloudflareContext();
-    const res = await env.DB.prepare("SELECT 1 as ok").first();
-    db = res?.ok === 1 ? "ok" : "no-result";
-  } catch (e) {
-    db = `error: ${e?.message || e}`;
+  const session = await requireAdminApi(req);
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, admin: true, db });
+
+  let db = "not-configured";
+  try {
+    const binding = await getDB();
+    if (binding) {
+      const res = await binding.prepare("SELECT 1 AS ok").first();
+      db = res?.ok === 1 ? "ok" : "no-result";
+    }
+  } catch {
+    db = "error";
+  }
+
+  return NextResponse.json(
+    { ok: true, admin: true, db },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
