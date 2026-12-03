@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "./Providers";
 import { SearchIcon } from "./Icons";
-import { categories } from "@/lib/stories";
 
 function LangToggle({ lang, rest }) {
   const router = useRouter();
@@ -32,7 +31,7 @@ function LangToggle({ lang, rest }) {
   );
 }
 
-export default function Header({ lang, t }) {
+export default function Header({ lang, t, categories = [] }) {
   const pathname = usePathname() || `/${lang}`;
   const { openSubscribe, openSearch } = useApp();
   const [top, setTop] = useState(true);
@@ -133,12 +132,14 @@ export default function Header({ lang, t }) {
                   </motion.div>
                 ))}
               </nav>
-              <div className="mobile-menu-section">
-                <span>{t.ui2.topics || "Topics"}</span>
-                <div className="mobile-topics">
-                  {categories.map((c) => <Link key={c.id} href={`${base}/stories?topic=${c.id}`} className="chip">{c.name[lang]}</Link>)}
+              {categories.length > 0 && (
+                <div className="mobile-menu-section">
+                  <span>{t.ui2.topics || "Topics"}</span>
+                  <div className="mobile-topics">
+                    {categories.map((c) => <Link key={c.id} href={`${base}/stories?topic=${c.id}`} className="chip">{c.name[lang]}</Link>)}
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="mobile-actions">
                 <button className="btn btn--primary" onClick={() => { setMenu(false); openSubscribe(); }}>{t.ui.subscribe}</button>
                 <button className="btn btn--ghost" onClick={() => { setMenu(false); openSearch(); }}><SearchIcon />{t.ui2.search}</button>

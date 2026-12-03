@@ -59,7 +59,7 @@ function Browser({ lang, t, stories, categories }) {
         {featured && (
           <motion.div layout className="featured-wrap">
             <span className="tag tag--accent">{t.storiesPage.featured}</span>
-            <StoryCard story={featured} lang={lang} t={t} variant="feature" priority />
+            <StoryCard story={featured} lang={lang} t={t} variant="feature" priority categories={categories} />
           </motion.div>
         )}
 
@@ -67,7 +67,7 @@ function Browser({ lang, t, stories, categories }) {
           <AnimatePresence mode="popLayout">
             {shown.map((s) => (
               <motion.div key={s.slug} layout initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}>
-                <StoryCard story={s} lang={lang} t={t} variant="tile" />
+                <StoryCard story={s} lang={lang} t={t} variant="tile" categories={categories} />
               </motion.div>
             ))}
           </AnimatePresence>

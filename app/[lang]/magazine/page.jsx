@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getContent, issueMeta, archiveYears } from "@/lib/content";
+import { getSiteContent, issueMetaFor } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
@@ -20,10 +21,22 @@ export async function generateMetadata({ params }) {
 
 export default async function Magazine({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const m = t.magazinePage;
   const latest = t.issues[0];
+  if (!latest) {
+    return (
+      <>
+        <section className="page-head page-head--spot page-head--compact">
+          <div className="container"><h1><Words text={m.title} /></h1><p className="lead">{m.sub}</p></div>
+        </section>
+        <CtaBand t={t} />
+      </>
+    );
+  }
   const magazineLabel = t.nav.find((n) => n.href === "/magazine")?.label ?? m.title;
+  const years = [...new Set([...t.issues.map((i) => issueMetaFor(i).year), ...archiveYears])].filter(Boolean).sort((a, b) => b - a);
+  const meta = { ...issueMeta, ...Object.fromEntries(t.issues.map((i) => [i.id, issueMetaFor(i)])) };
   const structuredData = [
     collectionPageSchema({
       lang,
@@ -65,7 +78,7 @@ export default async function Magazine({ params }) {
       <section className="section section--compact light">
         <div className="container">
           <div className="section-head"><Reveal><h2>{m.archiveTitle}</h2><p>{t.quarterly.note}</p></Reveal></div>
-          <YearArchive lang={lang} t={t} years={archiveYears} issues={t.issues} meta={issueMeta} />
+          <YearArchive lang={lang} t={t} years={years} issues={t.issues} meta={meta} />
         </div>
       </section>
       <AdStrip lang={lang} base={`/${lang}`} content={t.advertise} />

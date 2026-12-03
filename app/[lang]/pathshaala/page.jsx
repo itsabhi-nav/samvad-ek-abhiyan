@@ -1,6 +1,6 @@
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { pathshaalaCategories, pathshaalaVideos } from "@/lib/pathshaala";
+import { getPathshaalaCategories, getPathshaalaVideos } from "@/lib/store";
 import { breadcrumbSchema, collectionPageSchema, videoObjectSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
@@ -24,6 +24,8 @@ export default async function PathShaala({ params }) {
   const { lang } = await params;
   const t = getContent(lang);
   const p = t.pathshaalaPage;
+  const categories = await getPathshaalaCategories();
+  const videos = await getPathshaalaVideos();
   const breadcrumbs = [
     { name: t.ui2.home, path: `/${lang}` },
     { name: t.nav.find((n) => n.href === "/pathshaala")?.label ?? "Pathshaala", path: `/${lang}/pathshaala` },
@@ -31,7 +33,7 @@ export default async function PathShaala({ params }) {
   const structuredData = [
     collectionPageSchema({ lang, name: p.title, description: p.metaDesc, path: "/pathshaala" }),
     breadcrumbSchema(breadcrumbs),
-    ...pathshaalaVideos.map((video) => videoObjectSchema({ lang, video })),
+    ...videos.map((video) => videoObjectSchema({ lang, video })),
   ];
 
   return (
@@ -50,7 +52,7 @@ export default async function PathShaala({ params }) {
         </div>
       </section>
 
-      <PathShaalaBrowser lang={lang} t={t} categories={pathshaalaCategories} videos={pathshaalaVideos} />
+      <PathShaalaBrowser lang={lang} t={t} categories={categories} videos={videos} />
 
       <CtaBand t={t} />
     </>

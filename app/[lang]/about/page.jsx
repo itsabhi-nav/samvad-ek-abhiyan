@@ -9,7 +9,7 @@ import Timeline from "@/components/Timeline";
 import FocusCards from "@/components/FocusCards";
 import CtaBand from "@/components/CtaBand";
 import { ArrowRight } from "@/components/Icons";
-import { getFounder, getTeam } from "@/lib/people";
+import { getPeople } from "@/lib/store";
 import Link from "next/link";
 
 const focusImages = [
@@ -39,8 +39,9 @@ export default async function About({ params }) {
   const a = t.about;
   const arrowLabels = { prev: a.scrollPrev, next: a.scrollNext };
   const base = `/${lang}`;
-  const founder = getFounder();
-  const team = getTeam();
+  const people = await getPeople();
+  const founder = people.find((p) => p.slug === "aarti-singh") || people[0] || null;
+  const team = founder ? people.filter((p) => p.slug !== founder.slug) : people;
   const aboutLabel = t.nav.find((n) => n.href === "/about")?.label ?? a.title;
   const structuredData = [
     webPageSchema({ lang, name: a.title, description: a.sub, path: "/about", type: "AboutPage" }),
@@ -62,32 +63,38 @@ export default async function About({ params }) {
       {/* people first: the founder, then the team */}
       <section id="team" className="section section--compact">
         <div className="container">
-          <Reveal className="founder-card">
-            <Link href={`${base}/about/${founder.slug}`} className="founder-card-photo"><img src={founder.photo} alt={founder.name[lang]} /></Link>
-            <div className="founder-card-body">
-              <span className="tag">{founder.role[lang]}</span>
-              <h2>{founder.name[lang]}</h2>
-              <p>{t.founder.bio}</p>
-              <p className="founder-more">{t.founder.bio2}</p>
-              <ul className="chips-list">{t.founder.points.map((x) => <li key={x}>{x}</li>)}</ul>
-              <Link className="btn btn--ghost btn--small founder-btn" href={`${base}/about/${founder.slug}`}>{t.ui2.knowMore}<ArrowRight /></Link>
-            </div>
-          </Reveal>
+          {founder && (
+            <Reveal className="founder-card">
+              <Link href={`${base}/about/${founder.slug}`} className="founder-card-photo"><img src={founder.photo} alt={founder.name[lang]} /></Link>
+              <div className="founder-card-body">
+                <span className="tag">{founder.role[lang]}</span>
+                <h2>{founder.name[lang]}</h2>
+                <p>{t.founder.bio}</p>
+                <p className="founder-more">{t.founder.bio2}</p>
+                <ul className="chips-list">{t.founder.points.map((x) => <li key={x}>{x}</li>)}</ul>
+                <Link className="btn btn--ghost btn--small founder-btn" href={`${base}/about/${founder.slug}`}>{t.ui2.knowMore}<ArrowRight /></Link>
+              </div>
+            </Reveal>
+          )}
 
-          <div className="section-head section-head--tight"><Reveal><h2>{a.teamTitle}</h2><p>{a.teamSub}</p></Reveal></div>
-          <div className="team-grid">
-            {team.map((p, i) => (
-              <Reveal key={p.slug} className="team-card" delay={i * 0.08}>
-                <Link href={`${base}/about/${p.slug}`} className="team-card-photo"><img src={p.photo} alt={p.name[lang]} loading="lazy" style={{ objectPosition: p.position }} /></Link>
-                <div className="team-card-body">
-                  <h3>{p.name[lang]}</h3>
-                  <span className="role">{p.role[lang]}</span>
-                  <p>{p.short[lang]}</p>
-                  <Link className="btn btn--ghost btn--small" href={`${base}/about/${p.slug}`}>{t.ui2.knowMore}<ArrowRight /></Link>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          {team.length > 0 && (
+            <>
+              <div className="section-head section-head--tight"><Reveal><h2>{a.teamTitle}</h2><p>{a.teamSub}</p></Reveal></div>
+              <div className="team-grid">
+                {team.map((p, i) => (
+                  <Reveal key={p.slug} className="team-card" delay={i * 0.08}>
+                    <Link href={`${base}/about/${p.slug}`} className="team-card-photo"><img src={p.photo} alt={p.name[lang]} loading="lazy" style={{ objectPosition: p.position }} /></Link>
+                    <div className="team-card-body">
+                      <h3>{p.name[lang]}</h3>
+                      <span className="role">{p.role[lang]}</span>
+                      <p>{p.short[lang]}</p>
+                      <Link className="btn btn--ghost btn--small" href={`${base}/about/${p.slug}`}>{t.ui2.knowMore}<ArrowRight /></Link>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </section>
 

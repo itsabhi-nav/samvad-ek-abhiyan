@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LANGS, getContent } from "@/lib/content";
+import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { people, getPerson } from "@/lib/people";
+import { getPerson, getPeople } from "@/lib/store";
 import { breadcrumbSchema, personSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 import PersonBody from "@/components/PersonBody";
@@ -10,22 +10,19 @@ import CtaBand from "@/components/CtaBand";
 import SubscribeStrip from "@/components/SubscribeStrip";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 
-export function generateStaticParams() {
-  return LANGS.flatMap((lang) => people.map((p) => ({ lang, slug: p.slug })));
-}
 export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
-  const p = getPerson(slug);
+  const p = await getPerson(slug);
   return p ? pageMetadata({ lang, title: `${p.name[lang]}, ${p.role[lang]}`, description: p.short[lang], path: `/about/${slug}`, image: p.photo, imageAlt: p.name[lang] }) : {};
 }
 
 export default async function Person({ params }) {
   const { lang, slug } = await params;
-  const p = getPerson(slug);
+  const p = await getPerson(slug);
   if (!p) notFound();
   const t = getContent(lang);
   const base = `/${lang}`;
-  const others = people.filter((x) => x.slug !== slug);
+  const others = (await getPeople()).filter((x) => x.slug !== slug);
   const aboutLabel = t.nav.find((n) => n.href === "/about")?.label ?? "About";
   const breadcrumbs = [
     { name: t.ui2.home, path: `/${lang}` },

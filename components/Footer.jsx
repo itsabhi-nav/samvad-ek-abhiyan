@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { site } from "@/lib/content";
-import { categories } from "@/lib/stories";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon, XIcon } from "./Icons";
 
-export default function Footer({ lang, t }) {
+export default function Footer({ lang, t, categories = [] }) {
   const base = `/${lang}`;
   return (
     <footer className="site-footer">

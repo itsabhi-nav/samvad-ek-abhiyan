@@ -61,25 +61,29 @@ export default function Hero({ lang, t, issues }) {
               <img src={previous.cover} alt="" width="680" height="900" />
             </Link>
           )}
-          <div className="hero-fan-front">
-            <Tilt max={8}>
-              <Link href={`${base}/magazine/${latest.id}`} className="cover-card">
-                <img src={latest.cover} alt={latest.title} width="680" height="900" />
-              </Link>
-            </Tilt>
-            <div className="hero-cover-meta">
-              <span className="label">{t.ui2.latestIssue}</span>
-              <span className="meta-line">{latest.period}</span>
+          {latest && (
+            <div className="hero-fan-front">
+              <Tilt max={8}>
+                <Link href={`${base}/magazine/${latest.id}`} className="cover-card">
+                  <img src={latest.cover} alt={latest.title} width="680" height="900" />
+                </Link>
+              </Tilt>
+              <div className="hero-cover-meta">
+                <span className="label">{t.ui2.latestIssue}</span>
+                <span className="meta-line">{latest.period}</span>
+              </div>
             </div>
-          </div>
+          )}
         </motion.div>
 
         {/* phones: an issue card instead of the big cover */}
-        <Link href={`${base}/magazine/${latest.id}`} className="hero-issue-mini fade-in" style={{ "--d": "400ms" }}>
-          <img src={latest.cover} alt={latest.title} width="72" height="96" />
-          <span><span className="label">{t.ui2.latestIssue}</span><strong>{latest.period}</strong><span className="meta-line">{latest.title}</span></span>
-          <ArrowRight />
-        </Link>
+        {latest && (
+          <Link href={`${base}/magazine/${latest.id}`} className="hero-issue-mini fade-in" style={{ "--d": "400ms" }}>
+            <img src={latest.cover} alt={latest.title} width="72" height="96" />
+            <span><span className="label">{t.ui2.latestIssue}</span><strong>{latest.period}</strong><span className="meta-line">{latest.title}</span></span>
+            <ArrowRight />
+          </Link>
+        )}
       </div>
 
       <Marquee items={t.ticker} />

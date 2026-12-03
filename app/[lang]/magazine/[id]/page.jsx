@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LANGS, content, getContent, issueMeta, issuePreviews } from "@/lib/content";
+import { getContent, issueMeta, issuePreviews } from "@/lib/content";
+import { getSiteContent, getIssues, issueMetaFor } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, issueSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
@@ -10,23 +11,20 @@ import PagePreviews from "@/components/PagePreviews";
 import CtaBand from "@/components/CtaBand";
 import { ArrowLeft, ArrowRight, DownloadIcon } from "@/components/Icons";
 
-export function generateStaticParams() {
-  return LANGS.flatMap((lang) => content[lang].issues.map((i) => ({ lang, id: i.id })));
-}
 export async function generateMetadata({ params }) {
   const { lang, id } = await params;
-  const is = getContent(lang).issues.find((i) => i.id === id);
+  const is = (await getIssues(lang)).find((i) => i.id === id);
   return is ? pageMetadata({ lang, title: `${is.title} (${is.period})`, description: is.text, path: `/magazine/${id}`, image: is.cover, imageAlt: is.title }) : {};
 }
 
 export default async function Issue({ params }) {
   const { lang, id } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const idx = t.issues.findIndex((i) => i.id === id);
   if (idx < 0) notFound();
   const is = t.issues[idx];
   const newer = t.issues[idx - 1], older = t.issues[idx + 1];
-  const q = issueMeta[is.id].q;
+  const q = (issueMeta[is.id] || issueMetaFor(is)).q;
   const facts = [
     { l: `${t.ui.volume} / ${t.ui.issue}`, v: `${is.volume} / ${is.number}` },
     { l: t.ui.pages, v: String(is.pages) },

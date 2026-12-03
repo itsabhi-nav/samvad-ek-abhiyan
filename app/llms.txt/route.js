@@ -1,17 +1,17 @@
 import { getContent, site } from "@/lib/content";
-import { initiatives } from "@/lib/initiatives";
-import { sortedStories } from "@/lib/stories";
+import { getStories, getInitiatives, getIssues } from "@/lib/store";
 import { getSiteUrl } from "@/lib/seo";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 // llms.txt — a plain-language map of the site for AI assistants.
 // Optional convention; not a ranking mechanism.
-export function GET() {
+export async function GET() {
   const base = getSiteUrl().origin;
   const t = getContent("en");
-  const hi = getContent("hi");
-  const stories = sortedStories();
+  const stories = await getStories();
+  const initiatives = await getInitiatives();
+  const issues = await getIssues("en");
 
   const lines = [
     "# Samvad – Ek Abhiyaan",
@@ -40,7 +40,7 @@ export function GET() {
     ...initiatives.map((x) => `- ${x.title.en} — ${base}/en/initiatives/${x.slug}`),
     "",
     "## Magazine issues",
-    ...(hi.issues || []).map((i) => `- ${i.title} (${i.period}) — ${base}/en/magazine/${i.id}`),
+    ...issues.map((i) => `- ${i.title} (${i.period}) — ${base}/en/magazine/${i.id}`),
     "",
     "## Contact",
     `- Email: ${site.email}`,

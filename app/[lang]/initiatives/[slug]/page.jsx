@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LANGS, getContent, site } from "@/lib/content";
+import { getContent, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { getInitiative, getInitiativeCategory, sortedInitiatives } from "@/lib/initiatives";
+import { getInitiative, getInitiativeCategories, getInitiatives } from "@/lib/store";
 import { breadcrumbSchema, creativeWorkSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
@@ -13,13 +13,9 @@ import AdStrip from "@/components/AdStrip";
 import SubscribeStrip from "@/components/SubscribeStrip";
 import { ArrowLeft, ArrowUpRight, WhatsAppIcon } from "@/components/Icons";
 
-export function generateStaticParams() {
-  return LANGS.flatMap((lang) => sortedInitiatives().map((x) => ({ lang, slug: x.slug })));
-}
-
 export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
-  const x = getInitiative(slug);
+  const x = await getInitiative(slug);
   if (!x) return {};
   return pageMetadata({
     lang,
@@ -34,14 +30,15 @@ export async function generateMetadata({ params }) {
 
 export default async function InitiativeDetail({ params }) {
   const { lang, slug } = await params;
-  const x = getInitiative(slug);
+  const x = await getInitiative(slug);
   if (!x) notFound();
 
   const t = getContent(lang);
   const p = t.initiativesPage;
   const f = p.enquire;
-  const c = getInitiativeCategory(x.category);
-  const all = sortedInitiatives();
+  const categories = await getInitiativeCategories();
+  const c = categories.find((k) => k.id === x.category) || { id: x.category, name: { hi: x.category, en: x.category } };
+  const all = await getInitiatives();
   const related = all.filter((k) => k.slug !== x.slug && k.category === x.category).slice(0, 3);
   const fallback = all.filter((k) => k.slug !== x.slug && !related.includes(k)).slice(0, 3 - related.length);
   const cards = [...related, ...fallback];
@@ -130,7 +127,7 @@ export default async function InitiativeDetail({ params }) {
                 <Reveal key={k.slug} delay={i * 0.06}>
                   <Link className="ini-related-card" href={`/${lang}/initiatives/${k.slug}`}>
                     <div className="ini-related-media"><img src={k.image} alt={k.title[lang]} loading="lazy" /></div>
-                    <span className="story-cat">{getInitiativeCategory(k.category).name[lang]}</span>
+                    <span className="story-cat">{categories.find((c) => c.id === k.category)?.name?.[lang] ?? k.category}</span>
                     <h3>{k.title[lang]}</h3>
                     <span className="ini-card-cta">{p.read}<ArrowUpRight /></span>
                   </Link>

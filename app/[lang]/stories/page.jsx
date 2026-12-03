@@ -1,6 +1,6 @@
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { categories, sortedStories } from "@/lib/stories";
+import { getStories, getStoryCategories } from "@/lib/store";
 import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
@@ -17,7 +17,8 @@ export async function generateMetadata({ params }) {
 export default async function Stories({ params }) {
   const { lang } = await params;
   const t = getContent(lang);
-  const list = sortedStories();
+  const list = await getStories();
+  const categories = await getStoryCategories();
   const storiesLabel = t.nav.find((n) => n.href === "/stories")?.label ?? "Stories";
   const structuredData = [
     collectionPageSchema({

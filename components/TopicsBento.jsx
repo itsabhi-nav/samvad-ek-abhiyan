@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { categories, stories } from "@/lib/stories";
+import { categories as staticCategories, stories as staticStories } from "@/lib/stories";
 import Reveal from "./Reveal";
 import { ArrowUpRight } from "./Icons";
 
-export default function TopicsBento({ lang, t }) {
+export default function TopicsBento({ lang, t, categories = staticCategories, stories = staticStories }) {
   return (
     <div className="bento">
       {categories.map((c, i) => {

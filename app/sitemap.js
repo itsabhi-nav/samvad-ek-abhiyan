@@ -1,12 +1,19 @@
-import { content, LANGS } from "@/lib/content";
-import { initiatives } from "@/lib/initiatives";
-import { people } from "@/lib/people";
-import { stories } from "@/lib/stories";
+import { LANGS } from "@/lib/content";
+import { getStories, getInitiatives, getPeople, getIssues } from "@/lib/store";
 import { getSiteUrl } from "@/lib/seo";
 
-export default function sitemap() {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap() {
   const siteUrl = getSiteUrl();
   const abs = (path) => new URL(path, siteUrl).toString();
+
+  const [stories, initiatives, people, issues] = await Promise.all([
+    getStories(),
+    getInitiatives(),
+    getPeople(),
+    getIssues("en"),
+  ]);
 
   const entries = [
     { path: "", priority: 1.0, changeFrequency: "weekly" },
@@ -39,7 +46,7 @@ export default function sitemap() {
       changeFrequency: "yearly",
       images: [p.photo],
     })),
-    ...content.en.issues.map((i) => ({
+    ...issues.map((i) => ({
       path: `/magazine/${i.id}`,
       priority: 0.6,
       changeFrequency: "yearly",

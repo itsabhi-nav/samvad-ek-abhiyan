@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LANGS, getContent } from "@/lib/content";
+import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { formatDate, getCategory, getStory, sortedStories, stories } from "@/lib/stories";
-import { getAuthor } from "@/lib/authors";
+import { getStory, getStories, getStoryCategories, resolveAuthor } from "@/lib/store";
+import { formatDate } from "@/lib/stories";
 import { articleSchema, breadcrumbSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 import StoryCard from "@/components/StoryCard";
@@ -15,17 +15,14 @@ import AdStrip from "@/components/AdStrip";
 import Reveal from "@/components/Reveal";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 
-export function generateStaticParams() {
-  return LANGS.flatMap((lang) => stories.map((s) => ({ lang, slug: s.slug })));
-}
-
 export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
-  const s = getStory(slug);
+  const s = await getStory(slug);
   if (!s) return {};
   const t = getContent(lang);
-  const author = getAuthor(t, s.authorId);
-  const cat = getCategory(s.category);
+  const author = await resolveAuthor(t, s.authorId);
+  const categories = await getStoryCategories();
+  const cat = categories.find((c) => c.id === s.category);
   return pageMetadata({
     lang,
     title: s.title[lang],
@@ -37,22 +34,23 @@ export async function generateMetadata({ params }) {
     publishedTime: s.date,
     modifiedTime: s.date,
     authors: [author.name],
-    section: cat.name[lang],
+    section: cat?.name?.[lang] ?? s.category,
   });
 }
 
 export default async function Story({ params }) {
   const { lang, slug } = await params;
-  const s = getStory(slug);
+  const s = await getStory(slug);
   if (!s) notFound();
   const t = getContent(lang);
-  const cat = getCategory(s.category);
-  const author = getAuthor(t, s.authorId);
-  const all = sortedStories();
+  const categories = await getStoryCategories();
+  const cat = categories.find((c) => c.id === s.category) || { id: s.category, name: { hi: s.category, en: s.category } };
+  const author = await resolveAuthor(t, s.authorId);
+  const all = await getStories();
   const idx = all.findIndex((x) => x.slug === s.slug);
-  const next = all[(idx + 1) % all.length];
+  const next = all.length > 1 ? all[(idx + 1) % all.length] : null;
   const related = all.filter((x) => x.slug !== s.slug).sort((a) => (a.category === s.category ? -1 : 1)).slice(0, 3);
-  const body = s.body[lang];
+  const body = s.body[lang] || s.body.en || s.body.hi || [];
   const storiesLabel = t.nav.find((n) => n.href === "/stories")?.label ?? "Stories";
   const breadcrumbs = [
     { name: t.ui2.home, path: `/${lang}` },
@@ -105,18 +103,20 @@ export default async function Story({ params }) {
         <div className="container">
           <div className="section-head"><Reveal><h2>{t.ui2.related}</h2></Reveal></div>
           <div className="story-grid story-grid--3">
-            {related.map((r, i) => <Reveal key={r.slug} delay={i * 0.08}><StoryCard story={r} lang={lang} t={t} variant="tile" /></Reveal>)}
+            {related.map((r, i) => <Reveal key={r.slug} delay={i * 0.08}><StoryCard story={r} lang={lang} t={t} variant="tile" categories={categories} /></Reveal>)}
           </div>
         </div>
       </section>
 
-      <Link href={`/${lang}/stories/${next.slug}`} className="next-story">
-        <div className="next-media"><img src={next.image} alt={next.title[lang]} loading="lazy" style={{ objectPosition: next.position }} /></div>
-        <div className="container next-inner">
-          <span className="label">{t.ui2.nextStory}</span>
-          <h2>{next.title[lang]}<ArrowRight /></h2>
-        </div>
-      </Link>
+      {next && (
+        <Link href={`/${lang}/stories/${next.slug}`} className="next-story">
+          <div className="next-media"><img src={next.image} alt={next.title[lang]} loading="lazy" style={{ objectPosition: next.position }} /></div>
+          <div className="container next-inner">
+            <span className="label">{t.ui2.nextStory}</span>
+            <h2>{next.title[lang]}<ArrowRight /></h2>
+          </div>
+        </Link>
+      )}
 
       <CtaBand t={t} />
     </article>

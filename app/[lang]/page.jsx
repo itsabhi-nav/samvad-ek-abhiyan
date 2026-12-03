@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { getContent, issueMeta } from "@/lib/content";
-import { sortedStories } from "@/lib/stories";
+import { getSiteContent, getStories, getStoryCategories, issueMetaFor } from "@/lib/store";
 import Hero from "@/components/Hero";
 import Standard from "@/components/Standard";
 import SubscribeStrip from "@/components/SubscribeStrip";
@@ -17,12 +16,14 @@ import { ArrowRight } from "@/components/Icons";
 
 export default async function Home({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
+  const stories = await getStories();
+  const categories = await getStoryCategories();
   const base = `/${lang}`;
   const latest = t.issues[0];
-  const top = sortedStories().slice(0, 4);
-  const year = issueMeta[latest.id].year;
-  const quarters = [1, 2, 3, 4].map((q) => ({ q, state: t.issues.some((i) => issueMeta[i.id].year === year && issueMeta[i.id].q === q) ? "live" : "soon" }));
+  const top = stories.slice(0, 4);
+  const year = latest ? issueMetaFor(latest).year : null;
+  const quarters = [1, 2, 3, 4].map((q) => ({ q, state: latest && t.issues.some((i) => { const m = issueMetaFor(i); return m.year === year && m.q === q; }) ? "live" : "soon" }));
 
   return (
     <>
@@ -46,12 +47,18 @@ export default async function Home({ params }) {
             </Reveal>
           </div>
           <div className="latest-grid">
-            <Reveal><span className="tag tag--accent latest-tag">{t.ui2.latestStory}</span><StoryCard story={top[0]} lang={lang} t={t} variant="feature" priority /></Reveal>
-            <div className="latest-rows">
-              {top.slice(1).map((s, i) => (
-                <Reveal key={s.slug} delay={0.08 * (i + 1)}><StoryCard story={s} lang={lang} t={t} variant="row" /></Reveal>
-              ))}
-            </div>
+            {top[0] ? (
+              <>
+                <Reveal><span className="tag tag--accent latest-tag">{t.ui2.latestStory}</span><StoryCard story={top[0]} lang={lang} t={t} variant="feature" priority categories={categories} /></Reveal>
+                <div className="latest-rows">
+                  {top.slice(1).map((s, i) => (
+                    <Reveal key={s.slug} delay={0.08 * (i + 1)}><StoryCard story={s} lang={lang} t={t} variant="row" categories={categories} /></Reveal>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="empty-note">{t.storiesPage.empty}</p>
+            )}
           </div>
           <div className="section-foot">
             <Link className="btn btn--dark btn--lg" href={`${base}/stories`}>{t.latest.cta}<ArrowRight /></Link>
@@ -81,7 +88,7 @@ export default async function Home({ params }) {
           <div className="section-head">
             <Reveal><h2>{t.topics.title}</h2><p>{t.topics.sub}</p></Reveal>
           </div>
-          <TopicsBento lang={lang} t={t} />
+          <TopicsBento lang={lang} t={t} categories={categories} stories={stories} />
         </div>
       </section>
 

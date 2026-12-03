@@ -3,9 +3,8 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { SearchIcon, ArrowRight, ArrowUpRight } from "./Icons";
-import { getPathshaalaCategory, videosByCategory } from "@/lib/pathshaala";
 
-function VideoCard({ video, lang, t, playing, onPlay }) {
+function VideoCard({ video, category, lang, t, playing, onPlay }) {
   const embed = `https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0&modestbranding=1`;
   const watch = `https://www.youtube.com/watch?v=${video.youtubeId}`;
   const thumbnail = `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`;
@@ -34,7 +33,7 @@ function VideoCard({ video, lang, t, playing, onPlay }) {
       </div>
       <div className="ps-card-body">
         <div className="ps-card-meta">
-          <span className="tag">{getPathshaalaCategory(video.category).name[lang]}</span>
+          <span className="tag">{category?.name?.[lang] ?? video.category}</span>
           <span className="num">{video.minutes} {t.pathshaalaPage.minutes}</span>
         </div>
         <h2>{video.title[lang]}</h2>
@@ -61,10 +60,12 @@ function Browser({ lang, t, categories, videos }) {
     if (value && categories.some((c) => c.id === value)) setCat(value);
   }, [params, categories]);
 
-  const activeCategory = cat === "all" ? null : getPathshaalaCategory(cat);
+  const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+  const activeCategory = cat === "all" ? null : catMap.get(cat) || null;
+  const countFor = (id) => videos.filter((v) => v.category === id).length;
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const pool = activeCategory ? videosByCategory(activeCategory.id) : videos;
+    const pool = activeCategory ? videos.filter((v) => v.category === activeCategory.id) : videos;
     return [...pool]
       .sort((a, b) => (activeCategory ? a.order - b.order : a.category.localeCompare(b.category) || a.order - b.order))
       .filter((x) => !s || `${x.title[lang]} ${x.description[lang]}`.toLowerCase().includes(s));
@@ -72,7 +73,7 @@ function Browser({ lang, t, categories, videos }) {
 
   const pills = [
     { id: "all", name: { hi: t.pathshaalaPage.all, en: t.pathshaalaPage.all }, count: videos.length },
-    ...categories.map((c) => ({ ...c, count: videosByCategory(c.id).length })),
+    ...categories.map((c) => ({ ...c, count: countFor(c.id) })),
   ];
 
   return (
@@ -113,7 +114,7 @@ function Browser({ lang, t, categories, videos }) {
           <AnimatePresence mode="popLayout">
             {list.map((v, i) => (
               <motion.div key={v.id} layout initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}>
-                <VideoCard video={v} lang={lang} t={t} playing={active === v.id} onPlay={() => setActive(v.id)} />
+                <VideoCard video={v} category={catMap.get(v.category)} lang={lang} t={t} playing={active === v.id} onPlay={() => setActive(v.id)} />
               </motion.div>
             ))}
           </AnimatePresence>

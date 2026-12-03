@@ -1,6 +1,6 @@
 import { getContent, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { initiativeCategories, sortedInitiatives } from "@/lib/initiatives";
+import { getInitiativeCategories, getInitiatives } from "@/lib/store";
 import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
@@ -28,7 +28,8 @@ export default async function Initiatives({ params }) {
   const t = getContent(lang);
   const p = t.initiativesPage;
   const f = p.enquire;
-  const list = sortedInitiatives();
+  const list = await getInitiatives();
+  const categories = await getInitiativeCategories();
   const wa = `https://wa.me/${site.phoneRaw}?text=${encodeURIComponent(`${f.title} — ${site.url}/initiatives`)}`;
   const initiativesLabel = t.nav.find((n) => n.href === "/initiatives")?.label ?? "Initiatives";
   const structuredData = [
@@ -59,13 +60,13 @@ export default async function Initiatives({ params }) {
             <p className="lead fade-in" style={{ "--d": "240ms" }}>{p.sub}</p>
             <dl className="ini-hero-stats fade-in" style={{ "--d": "340ms" }}>
               <div><dt>{p.statCount}</dt><dd className="num">{list.length}</dd></div>
-              <div><dt>{p.statAreas}</dt><dd className="num">{initiativeCategories.length}</dd></div>
+              <div><dt>{p.statAreas}</dt><dd className="num">{categories.length}</dd></div>
             </dl>
           </div>
         </div>
       </section>
 
-      <InitiativesBrowser lang={lang} t={t} initiatives={list} categories={initiativeCategories} />
+      <InitiativesBrowser lang={lang} t={t} initiatives={list} categories={categories} />
 
       <section className="ini-contact-strip">
         <div className="container ini-contact-inner">
