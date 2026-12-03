@@ -1627,6 +1627,8 @@ npx wrangler d1 export samvad --remote --output=db/backup-$(date +%F).sql
 
 - PBKDF2 210k iterations may exceed the free plan's CPU budget on login.
 - OpenNext + Next 15 + pdfjs may produce a Worker larger than the free 3 MiB compressed limit.
+- **Measured (local dry run, M9 preflight):** Worker 6.8 MB raw / **1.36 MiB gzip**; under the
+  free-plan size limit. CPU is still untested on Cloudflare; benchmark login after deploy.
 - **Mitigation:**
   - Run `npx wrangler deploy --dry-run --outdir dist` and check size.
   - Benchmark login latency/CPU in `wrangler tail`.
@@ -1754,7 +1756,7 @@ Update this table after every milestone. Keep commits short.
 | M6 Admin API routes | ✅ done | `5b6dc3c` | save/delete/upload/export/mark-read + media proxy |
 | M7 Public D1 wiring | ✅ done | `03a1202` | store adapter + public pages, dynamic sitemap/llms |
 | M8 Local testing | ✅ done | `d13f7bb` | local D1+R2: login, CSRF, CRUD, upload, export, forms, public visibility |
-| M9 Deploy | ⬜ blocked | — | needs `npx wrangler login`, D1 id, R2 bucket, secrets |
+| M9 Deploy | ⬜ blocked | — | needs `npx wrangler login`; dry-run size 1.36 MiB gzip OK, CPU pending |
 | M10 Cutover | ⬜ blocked | — | owner approval + DNS |
 
 ---
