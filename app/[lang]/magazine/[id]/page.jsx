@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContent, issueMeta, issuePreviews } from "@/lib/content";
+import { issueMeta, issuePreviews } from "@/lib/content";
 import { getSiteContent, getIssues, issueMetaFor } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, issueSchema } from "@/lib/schema";
