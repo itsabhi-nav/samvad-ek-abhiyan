@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { LANGS, getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { people, getPerson } from "@/lib/people";
+import { breadcrumbSchema, personSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import PersonBody from "@/components/PersonBody";
 import CtaBand from "@/components/CtaBand";
 import SubscribeStrip from "@/components/SubscribeStrip";
@@ -14,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
   const p = getPerson(slug);
-  return p ? pageMetadata({ lang, title: `${p.name[lang]}, ${p.role[lang]}`, description: p.short[lang], path: `/about/${slug}`, image: p.photo }) : {};
+  return p ? pageMetadata({ lang, title: `${p.name[lang]}, ${p.role[lang]}`, description: p.short[lang], path: `/about/${slug}`, image: p.photo, imageAlt: p.name[lang] }) : {};
 }
 
 export default async function Person({ params }) {
@@ -24,9 +26,16 @@ export default async function Person({ params }) {
   const t = getContent(lang);
   const base = `/${lang}`;
   const others = people.filter((x) => x.slug !== slug);
+  const aboutLabel = t.nav.find((n) => n.href === "/about")?.label ?? "About";
+  const breadcrumbs = [
+    { name: t.ui2.home, path: `/${lang}` },
+    { name: aboutLabel, path: `/${lang}/about` },
+    { name: p.name[lang], path: `/${lang}/about/${p.slug}` },
+  ];
 
   return (
     <>
+      <JsonLd data={[personSchema({ lang, person: p }), breadcrumbSchema(breadcrumbs)]} />
       <section className="person-hero">
         <div className="container person-hero-grid">
           <div className="ph-head">
@@ -61,7 +70,7 @@ export default async function Person({ params }) {
           <div className="more-grid">
             {others.map((o) => (
               <Link key={o.slug} href={`${base}/about/${o.slug}`} className="more-card">
-                <img src={o.photo} alt="" loading="lazy" style={{ objectPosition: o.position }} />
+                <img src={o.photo} alt={o.name[lang]} loading="lazy" style={{ objectPosition: o.position }} />
                 <span><strong>{o.name[lang]}</strong><span>{o.role[lang]}</span></span>
                 <ArrowRight />
               </Link>

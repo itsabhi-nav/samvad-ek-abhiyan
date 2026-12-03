@@ -1,6 +1,8 @@
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { pathshaalaCategories, pathshaalaVideos } from "@/lib/pathshaala";
+import { breadcrumbSchema, collectionPageSchema, videoObjectSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
 import Reveal from "@/components/Reveal";
 import PathShaalaBrowser from "@/components/PathShaalaBrowser";
@@ -22,9 +24,19 @@ export default async function PathShaala({ params }) {
   const { lang } = await params;
   const t = getContent(lang);
   const p = t.pathshaalaPage;
+  const breadcrumbs = [
+    { name: t.ui2.home, path: `/${lang}` },
+    { name: t.nav.find((n) => n.href === "/pathshaala")?.label ?? "Pathshaala", path: `/${lang}/pathshaala` },
+  ];
+  const structuredData = [
+    collectionPageSchema({ lang, name: p.title, description: p.metaDesc, path: "/pathshaala" }),
+    breadcrumbSchema(breadcrumbs),
+    ...pathshaalaVideos.map((video) => videoObjectSchema({ lang, video })),
+  ];
 
   return (
     <>
+      <JsonLd data={structuredData} />
       <section
         className="page-head page-head--img ps-hero"
         style={{ "--img": "url('/images/stock/gram-sabha.jpg')" }}

@@ -16,7 +16,7 @@ export default function StoryCard({ story, lang, t, variant = "tile", priority =
     <article className={`story story--${variant}`}>
       <Link href={href} className="story-link">
         <div className="story-media">
-          <img src={story.image} alt="" loading={priority ? "eager" : "lazy"} style={{ objectPosition: story.position }} />
+          <img src={story.image} alt={story.title[lang]} loading={priority ? "eager" : "lazy"} style={{ objectPosition: story.position }} />
         </div>
         <div className="story-body">
           {meta}

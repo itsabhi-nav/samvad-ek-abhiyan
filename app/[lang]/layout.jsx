@@ -3,11 +3,15 @@ import { Geist, Fraunces, Noto_Serif_Devanagari, Noto_Sans_Devanagari } from "ne
 import "../../styles/globals.css";
 import { LANGS, getContent } from "@/lib/content";
 import { getSiteUrl, pageMetadata } from "@/lib/seo";
+import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { sortedStories, getCategory } from "@/lib/stories";
 import Providers from "@/components/Providers";
 import SmoothScroll from "@/components/SmoothScroll";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
+import Analytics from "@/components/Analytics";
+import AnalyticsEvents from "@/components/AnalyticsEvents";
 
 const geist = Geist({ subsets: ["latin"], variable: "--f-geist", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--f-fraunces", display: "swap" });
@@ -28,8 +32,22 @@ export async function generateMetadata({ params }) {
   });
   return {
     metadataBase: getSiteUrl(),
-    title: { default: title, template: `%s | ${title}` },
     ...metadata,
+    title: { default: metadata.title || title, template: `%s | ${title}` },
+    applicationName: title,
+    authors: [{ name: title, url: getSiteUrl().toString() }],
+    creator: title,
+    publisher: title,
+    category: "news",
+    formatDetection: { email: false, address: false, telephone: false },
+    manifest: "/manifest.webmanifest",
+    appleWebApp: { capable: true, title, statusBarStyle: "black-translucent" },
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.BING_SITE_VERIFICATION
+        ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+        : {},
+    },
     icons: {
       icon: [
         { url: "/favicon.png", type: "image/png", sizes: "256x256" },
@@ -58,6 +76,7 @@ export default async function RootLayout({ children, params }) {
   return (
     <html lang={lang} className={fonts}>
       <body className={`lang-${lang}`}>
+        <JsonLd data={[organizationSchema(lang, t), websiteSchema(lang, t)]} />
         <noscript><style>{`[data-reveal]{opacity:1!important;transform:none!important}.page-loader{display:none!important}`}</style></noscript>
         <SmoothScroll />
         <Providers lang={lang} t={t} index={index}>
@@ -66,6 +85,8 @@ export default async function RootLayout({ children, params }) {
           <main id="main">{children}</main>
           <Footer lang={lang} t={t} />
         </Providers>
+        <Analytics />
+        <AnalyticsEvents />
       </body>
     </html>
   );

@@ -1,9 +1,17 @@
 node_modules
 .next
+
+# Local env files (never commit secrets)
+.env
+.env.local
 .env*.local
 .dev.vars
+
+# Cloudflare / OpenNext build output
 .open-next
 .wrangler
 dist
+
+# Local database artifacts
 db/seed.sql
 db/local.db

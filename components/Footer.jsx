@@ -50,11 +50,9 @@ export default function Footer({ lang, t }) {
         <div className="footer-base">
           <span>© {new Date().getFullYear()} {t.brand.name} – {t.brand.tag}. {t.footer.rights}.</span>
           <span>{t.footer.rni}: {site.rni}</span>
-          {site.codewizardUrl ? (
-            <a href={site.codewizardUrl} target="_blank" rel="noopener noreferrer" className="footer-credit">
-              {lang === "hi" ? "डिज़ाइन और विकास: CodeWizard" : "Designed and developed by CodeWizard"}
-            </a>
-          ) : null}
+          <a href={site.creditUrl} target="_blank" rel="noopener noreferrer" className="footer-credit">
+            {lang === "hi" ? "डिज़ाइन और विकास: Lokdrishti" : "Designed and developed by Lokdrishti"}
+          </a>
         </div>
       </div>
     </footer>

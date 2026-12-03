@@ -23,7 +23,7 @@ function VideoCard({ video, lang, t, playing, onPlay }) {
           />
         ) : (
           <button className={`ps-cover ps-cover--${video.category}`} type="button" onClick={onPlay} aria-label={`${t.pathshaalaPage.play}: ${video.title[lang]}`}>
-            <img className="ps-cover-image" src={thumbnail} alt="" loading="lazy" />
+            <img className="ps-cover-image" src={thumbnail} alt={video.title[lang]} loading="lazy" />
             <span className="ps-cover-grid" aria-hidden="true" />
             <span className="ps-cover-source">{t.pathshaalaPage.youtubeBadge}</span>
             <span className="ps-play" aria-hidden="true">

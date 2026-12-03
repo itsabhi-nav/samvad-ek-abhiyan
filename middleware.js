@@ -11,7 +11,7 @@ export function middleware(req) {
   if (LOCALES.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
   const url = req.nextUrl.clone();
   url.pathname = `/${DEFAULT}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
+  return NextResponse.redirect(url, 308);
 }
 
 export const config = {

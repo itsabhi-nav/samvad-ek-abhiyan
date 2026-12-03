@@ -1,6 +1,8 @@
 import { getContent, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { initiativeCategories, sortedInitiatives } from "@/lib/initiatives";
+import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
 import Reveal from "@/components/Reveal";
 import InitiativesBrowser from "@/components/InitiativesBrowser";
@@ -17,6 +19,7 @@ export async function generateMetadata({ params }) {
     description: t.initiativesPage.metaDesc,
     path: "/initiatives",
     image: "/images/stock/village-road.jpg",
+    imageAlt: t.initiativesPage.title,
   });
 }
 
@@ -27,9 +30,24 @@ export default async function Initiatives({ params }) {
   const f = p.enquire;
   const list = sortedInitiatives();
   const wa = `https://wa.me/${site.phoneRaw}?text=${encodeURIComponent(`${f.title} — ${site.url}/initiatives`)}`;
+  const initiativesLabel = t.nav.find((n) => n.href === "/initiatives")?.label ?? "Initiatives";
+  const structuredData = [
+    collectionPageSchema({
+      lang,
+      name: p.title,
+      description: p.metaDesc,
+      path: "/initiatives",
+      items: list.map((x) => ({ name: x.title[lang], url: `/${lang}/initiatives/${x.slug}` })),
+    }),
+    breadcrumbSchema([
+      { name: t.ui2.home, path: `/${lang}` },
+      { name: initiativesLabel, path: `/${lang}/initiatives` },
+    ]),
+  ];
 
   return (
     <>
+      <JsonLd data={structuredData} />
       <section
         className="page-head page-head--img ini-hero"
         style={{ "--img": "url('/images/stock/village-road.jpg')" }}

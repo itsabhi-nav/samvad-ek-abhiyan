@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getContent, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/Reveal";
 import Words from "@/components/Words";
 import AdPlacementPicker from "@/components/AdPlacementPicker";
@@ -15,6 +17,7 @@ export async function generateMetadata({ params }) {
     description: t.advertise.metaDesc,
     path: "/advertise",
     image: "/images/stock/press.jpg",
+    imageAlt: t.advertise.metaTitle,
   });
 }
 
@@ -23,11 +26,19 @@ export default async function Advertise({ params }) {
   const t = getContent(lang);
   const a = t.advertise;
   const base = `/${lang}`;
+  const structuredData = [
+    webPageSchema({ lang, name: a.metaTitle, description: a.metaDesc, path: "/advertise" }),
+    breadcrumbSchema([
+      { name: t.ui2.home, path: `/${lang}` },
+      { name: a.navLabel, path: `/${lang}/advertise` },
+    ]),
+  ];
   const latest = t.issues[0];
   const wa = `https://wa.me/${site.phoneRaw}?text=${encodeURIComponent(a.waMessage)}`;
 
   return (
     <>
+      <JsonLd data={structuredData} />
       <section className="ad-hero">
         <div className="container ad-hero-grid">
           <div className="ad-hero-copy">
@@ -109,7 +120,7 @@ export default async function Advertise({ params }) {
             {a.readers.map((r, i) => (
               <Reveal as="article" key={r.t} className="ad-index-row" delay={i * 0.05}>
                 <div className="ad-index-thumb">
-                  <img src={r.img} alt="" loading="lazy" style={{ objectPosition: r.pos }} />
+                  <img src={r.img} alt={r.t} loading="lazy" style={{ objectPosition: r.pos }} />
                 </div>
                 <div className="ad-index-body">
                   <span className="ad-index-n num">{String(i + 1).padStart(2, "0")}</span>

@@ -4,6 +4,8 @@ import { LANGS, getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { formatDate, getCategory, getStory, sortedStories, stories } from "@/lib/stories";
 import { getAuthor } from "@/lib/authors";
+import { articleSchema, breadcrumbSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import StoryCard from "@/components/StoryCard";
 import AuthorCard from "@/components/AuthorCard";
 import SubscribeStrip from "@/components/SubscribeStrip";
@@ -21,7 +23,22 @@ export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
   const s = getStory(slug);
   if (!s) return {};
-  return pageMetadata({ lang, title: s.title[lang], description: s.excerpt[lang], path: `/stories/${slug}`, image: s.image, type: "article" });
+  const t = getContent(lang);
+  const author = getAuthor(t, s.authorId);
+  const cat = getCategory(s.category);
+  return pageMetadata({
+    lang,
+    title: s.title[lang],
+    description: s.excerpt[lang],
+    path: `/stories/${slug}`,
+    image: s.image,
+    imageAlt: s.title[lang],
+    type: "article",
+    publishedTime: s.date,
+    modifiedTime: s.date,
+    authors: [author.name],
+    section: cat.name[lang],
+  });
 }
 
 export default async function Story({ params }) {
@@ -36,11 +53,23 @@ export default async function Story({ params }) {
   const next = all[(idx + 1) % all.length];
   const related = all.filter((x) => x.slug !== s.slug).sort((a) => (a.category === s.category ? -1 : 1)).slice(0, 3);
   const body = s.body[lang];
+  const storiesLabel = t.nav.find((n) => n.href === "/stories")?.label ?? "Stories";
+  const breadcrumbs = [
+    { name: t.ui2.home, path: `/${lang}` },
+    { name: storiesLabel, path: `/${lang}/stories` },
+    { name: s.title[lang], path: `/${lang}/stories/${s.slug}` },
+  ];
 
   return (
     <article>
+      <JsonLd
+        data={[
+          articleSchema({ lang, story: s, author, categoryName: cat.name[lang] }),
+          breadcrumbSchema(breadcrumbs),
+        ]}
+      />
       <header className="article-hero">
-        <div className="article-hero-media"><img src={s.image} alt="" fetchPriority="high" style={{ objectPosition: s.position }} /></div>
+        <div className="article-hero-media"><img src={s.image} alt={s.title[lang]} fetchPriority="high" style={{ objectPosition: s.position }} /></div>
         <div className="article-hero-veil" />
         <div className="container article-hero-inner">
           <Link className="back-link" href={`/${lang}/stories`}><ArrowLeft />{t.ui2.backStories}</Link>
@@ -48,7 +77,7 @@ export default async function Story({ params }) {
           <h1>{s.title[lang]}</h1>
           <p className="lead">{s.excerpt[lang]}</p>
           <div className="byline">
-            <img src={author.photo} alt="" width="44" height="44" />
+            <img src={author.photo} alt={author.name} width="44" height="44" />
             <div>
               <strong>{author.name}</strong>
               <span className="readout">{formatDate(s.date, lang)}</span>
@@ -82,7 +111,7 @@ export default async function Story({ params }) {
       </section>
 
       <Link href={`/${lang}/stories/${next.slug}`} className="next-story">
-        <div className="next-media"><img src={next.image} alt="" loading="lazy" style={{ objectPosition: next.position }} /></div>
+        <div className="next-media"><img src={next.image} alt={next.title[lang]} loading="lazy" style={{ objectPosition: next.position }} /></div>
         <div className="container next-inner">
           <span className="label">{t.ui2.nextStory}</span>
           <h2>{next.title[lang]}<ArrowRight /></h2>

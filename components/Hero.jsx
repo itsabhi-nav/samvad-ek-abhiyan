@@ -76,7 +76,7 @@ export default function Hero({ lang, t, issues }) {
 
         {/* phones: an issue card instead of the big cover */}
         <Link href={`${base}/magazine/${latest.id}`} className="hero-issue-mini fade-in" style={{ "--d": "400ms" }}>
-          <img src={latest.cover} alt="" width="72" height="96" />
+          <img src={latest.cover} alt={latest.title} width="72" height="96" />
           <span><span className="label">{t.ui2.latestIssue}</span><strong>{latest.period}</strong><span className="meta-line">{latest.title}</span></span>
           <ArrowRight />
         </Link>

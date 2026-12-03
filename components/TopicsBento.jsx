@@ -11,7 +11,7 @@ export default function TopicsBento({ lang, t }) {
         return (
           <Reveal key={c.id} className={`bento-tile bento-${i + 1}`} delay={(i % 3) * 0.08}>
             <Link href={`/${lang}/stories?topic=${c.id}`}>
-              <img src={c.image} alt="" loading="lazy" style={{ objectPosition: c.position }} />
+              <img src={c.image} alt={c.name[lang]} loading="lazy" style={{ objectPosition: c.position }} />
               <span className="bento-veil" />
               <span className="bento-text">
                 <span className="readout">{n} {n === 1 && lang === "en" ? "story" : t.topics.count}</span>

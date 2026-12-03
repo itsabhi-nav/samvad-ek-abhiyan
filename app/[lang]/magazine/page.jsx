@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getContent, issueMeta, archiveYears } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
 import Reveal from "@/components/Reveal";
 import Tilt from "@/components/Tilt";
@@ -13,7 +15,7 @@ import { ArrowUpRight } from "@/components/Icons";
 export async function generateMetadata({ params }) {
   const { lang } = await params;
   const t = getContent(lang);
-  return pageMetadata({ lang, title: t.nav[1].label, description: t.magazinePage.sub, path: "/magazine", image: t.issues[0].cover });
+  return pageMetadata({ lang, title: t.magazinePage.title, description: t.magazinePage.sub, path: "/magazine", image: t.issues[0].cover, imageAlt: t.issues[0].title });
 }
 
 export default async function Magazine({ params }) {
@@ -21,8 +23,23 @@ export default async function Magazine({ params }) {
   const t = getContent(lang);
   const m = t.magazinePage;
   const latest = t.issues[0];
+  const magazineLabel = t.nav.find((n) => n.href === "/magazine")?.label ?? m.title;
+  const structuredData = [
+    collectionPageSchema({
+      lang,
+      name: m.title,
+      description: m.sub,
+      path: "/magazine",
+      items: t.issues.map((i) => ({ name: i.title, url: `/${lang}/magazine/${i.id}` })),
+    }),
+    breadcrumbSchema([
+      { name: t.ui2.home, path: `/${lang}` },
+      { name: magazineLabel, path: `/${lang}/magazine` },
+    ]),
+  ];
   return (
     <>
+      <JsonLd data={structuredData} />
       <section className="page-head page-head--spot page-head--compact">
         <div className="container spot-grid">
           <div>
