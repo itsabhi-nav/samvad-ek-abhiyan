@@ -1753,7 +1753,7 @@ Update this table after every milestone. Keep commits short.
 | M5 Admin UI | ✅ done | `1f61d66` | dashboard, lists, forms, media/settings/audit |
 | M6 Admin API routes | ✅ done | `5b6dc3c` | save/delete/upload/export/mark-read + media proxy |
 | M7 Public D1 wiring | ✅ done | `03a1202` | store adapter + public pages, dynamic sitemap/llms |
-| M8 Local testing | 🟨 partly | — | build + static-fallback smoke tests pass; D1 CRUD pending |
+| M8 Local testing | ✅ done | `d13f7bb` | local D1+R2: login, CSRF, CRUD, upload, export, forms, public visibility |
 | M9 Deploy | ⬜ blocked | — | needs `npx wrangler login`, D1 id, R2 bucket, secrets |
 | M10 Cutover | ⬜ blocked | — | owner approval + DNS |
 
