@@ -1,0 +1,161 @@
+import Link from "next/link";
+import { requirePageAdmin } from "@/lib/admin-guard";
+import { dbReady, qAll, qFirst } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+const COUNTS_SQL = `
+SELECT
+  (SELECT COUNT(*) FROM stories) AS stories,
+  (SELECT COUNT(*) FROM stories WHERE status='draft') AS story_drafts,
+  (SELECT COUNT(*) FROM people) AS people,
+  (SELECT COUNT(*) FROM initiatives) AS initiatives,
+  (SELECT COUNT(*) FROM issues) AS issues,
+  (SELECT COUNT(*) FROM pathshaala_videos) AS videos,
+  (SELECT COUNT(*) FROM media) AS media,
+  (SELECT COUNT(*) FROM subscribers) AS subscribers,
+  (SELECT COUNT(*) FROM enquiries WHERE read=0) AS unread_enquiries
+`;
+
+export default async function Dashboard() {
+  await requirePageAdmin();
+
+  const ready = await dbReady();
+  let counts = null;
+  let recent = [];
+  let dbError = null;
+
+  if (ready) {
+    try {
+      counts = await qFirst(COUNTS_SQL);
+      recent = await qAll(
+        "SELECT admin, action, entity, entity_id, created_at FROM audit_log ORDER BY created_at DESC LIMIT 8"
+      );
+    } catch (e) {
+      dbError = e?.message || "Database query failed";
+    }
+  }
+
+  const cards = counts
+    ? [
+        { label: "Stories", value: counts.stories, href: "/admin/stories" },
+        { label: "Draft stories", value: counts.story_drafts, href: "/admin/stories?status=draft" },
+        { label: "People", value: counts.people, href: "/admin/people" },
+        { label: "Initiatives", value: counts.initiatives, href: "/admin/initiatives" },
+        { label: "Issues", value: counts.issues, href: "/admin/issues" },
+        { label: "Videos", value: counts.videos, href: "/admin/pathshaala_videos" },
+        { label: "Media", value: counts.media, href: "/admin/media" },
+        { label: "Subscribers", value: counts.subscribers, href: "/admin/subscribers" },
+        { label: "Unread enquiries", value: counts.unread_enquiries, href: "/admin/enquiries" },
+      ]
+    : [];
+
+  return (
+    <>
+      <div className="admin-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Samvad content, media and audience.</p>
+        </div>
+        <div className="admin-actions">
+          <Link className="admin-btn" href="/admin/stories/new">
+            New story
+          </Link>
+          <Link className="admin-btn" href="/admin/media">
+            Upload media
+          </Link>
+        </div>
+      </div>
+
+      {!ready ? (
+        <div className="admin-card">
+          <h2>Database not configured</h2>
+          <p className="admin-muted">
+            The admin UI is running, but the D1 binding <code>DB</code> is not available. Create the
+            database, uncomment the D1 block in <code>wrangler.toml</code>, then apply the schema and
+            seed:
+          </p>
+          <code className="admin-code">npx wrangler d1 create samvad</code>
+          <code className="admin-code">npx wrangler d1 execute samvad --remote --file=db/schema.sql</code>
+          <code className="admin-code">SITE_URL=https://samvadabhiyaan.com node db/seed.mjs &gt; db/seed.sql</code>
+          <code className="admin-code">npx wrangler d1 execute samvad --remote --file=db/seed.sql</code>
+          <p className="admin-muted">
+            Until then, saving content will fail. The public site keeps using its static fallback.
+          </p>
+        </div>
+      ) : null}
+
+      {dbError ? (
+        <div className="admin-flash admin-flash--error">
+          Database query failed. Check the D1 binding and schema. ({dbError})
+        </div>
+      ) : null}
+
+      {counts ? (
+        <div className="admin-grid">
+          {cards.map((c) => (
+            <Link key={c.label} className="admin-stat" href={c.href} style={{ textDecoration: "none", color: "inherit" }}>
+              <b>{Number(c.value || 0)}</b>
+              <span>{c.label}</span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="admin-card" style={{ marginTop: 18 }}>
+        <h2>Recent activity</h2>
+        {recent.length ? (
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Admin</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((r, i) => (
+                  <tr key={`${r.created_at}-${i}`}>
+                    <td>{r.created_at}</td>
+                    <td>{r.admin || "—"}</td>
+                    <td>
+                      <span className="admin-badge">{r.action}</span>
+                    </td>
+                    <td>{r.entity}</td>
+                    <td>{r.entity_id || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="admin-empty">No audit entries yet.</p>
+        )}
+      </div>
+
+      <div className="admin-card">
+        <h2>Quick links</h2>
+        <div className="admin-actions">
+          <Link className="admin-btn" href="/api/admin/health" target="_blank">
+            Health check
+          </Link>
+          <Link className="admin-btn" href="/admin/subscribers">
+            Subscribers
+          </Link>
+          <Link className="admin-btn" href="/admin/enquiries">
+            Enquiries
+          </Link>
+          <Link className="admin-btn" href="/admin/settings">
+            Site settings
+          </Link>
+          <Link className="admin-btn" href="/admin/audit">
+            Audit log
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,74 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const GROUPS = [
+  {
+    title: "Content",
+    keys: ["stories", "story_categories", "story_authors", "people", "initiatives", "initiative_categories", "issues"],
+  },
+  {
+    title: "Pathshaala",
+    keys: ["pathshaala_categories", "pathshaala_videos"],
+  },
+  {
+    title: "Media & audience",
+    keys: ["media", "subscribers", "enquiries"],
+  },
+  {
+    title: "System",
+    keys: ["settings", "audit"],
+  },
+];
+
+export default function AdminNav({ entities, csrf, username }) {
+  const pathname = usePathname() || "/admin";
+  const byKey = new Map(entities.map((e) => [e.key, e]));
+
+  return (
+    <nav className="admin-nav" aria-label="Admin">
+      <Link className="admin-nav__brand" href="/admin">
+        Samvad Admin
+        <small>Content & operations</small>
+      </Link>
+
+      <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>
+        Dashboard
+      </Link>
+
+      {GROUPS.map((group) => (
+        <div key={group.title}>
+          <div className="admin-nav__group">{group.title}</div>
+          {group.keys.map((key) => {
+            const item = byKey.get(key);
+            if (!item) return null;
+            const href = `/admin/${key}`;
+            return (
+              <Link
+                key={key}
+                href={href}
+                aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+
+      <div className="admin-nav__foot">
+        <span>
+          Signed in as <strong>{username}</strong>
+        </span>
+        <Link href="/" target="_blank" rel="noopener noreferrer">
+          View site ↗
+        </Link>
+        <form action="/api/admin/logout" method="post">
+          <input type="hidden" name="_csrf" value={csrf} />
+          <button type="submit">Log out</button>
+        </form>
+      </div>
+    </nav>
+  );
+}
