@@ -33,7 +33,7 @@ export async function POST(req, { params }) {
   if (!form) return fail(req, entity, "validation", 400);
 
   if (!(await verifyCsrf(req, form.get("_csrf")))) {
-    return fail(req, entity, "readonly", 403);
+    return fail(req, entity, "csrf", 403);
   }
 
   let parsed;

@@ -38,7 +38,7 @@ export async function POST(req) {
 
   const form = await req.formData().catch(() => null);
   if (!form) return fail(req, "validation", 400);
-  if (!(await verifyCsrf(req, form.get("_csrf")))) return fail(req, "readonly", 403);
+  if (!(await verifyCsrf(req, form.get("_csrf")))) return fail(req, "csrf", 403);
 
   const file = form.get("file");
   if (!file || typeof file.arrayBuffer !== "function") {

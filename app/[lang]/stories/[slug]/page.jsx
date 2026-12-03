@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
   const s = await getStory(slug);
   if (!s) return {};
   const t = getContent(lang);
-  const author = await resolveAuthor(t, s.authorId);
+  const author = await resolveAuthor(t, s.authorId, lang);
   const categories = await getStoryCategories();
   const cat = categories.find((c) => c.id === s.category);
   return pageMetadata({
@@ -45,7 +45,7 @@ export default async function Story({ params }) {
   const t = getContent(lang);
   const categories = await getStoryCategories();
   const cat = categories.find((c) => c.id === s.category) || { id: s.category, name: { hi: s.category, en: s.category } };
-  const author = await resolveAuthor(t, s.authorId);
+  const author = await resolveAuthor(t, s.authorId, lang);
   const all = await getStories();
   const idx = all.findIndex((x) => x.slug === s.slug);
   const next = all.length > 1 ? all[(idx + 1) % all.length] : null;

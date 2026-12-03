@@ -34,7 +34,7 @@ export async function POST(req, { params }) {
 
   const form = await req.formData().catch(() => null);
   if (!form) return fail(req, entity, "validation", 400);
-  if (!(await verifyCsrf(req, form.get("_csrf")))) return fail(req, entity, "readonly", 403);
+  if (!(await verifyCsrf(req, form.get("_csrf")))) return fail(req, entity, "csrf", 403);
 
   const id = String(form.get("_id") || "").trim();
   if (!id) return fail(req, entity, "validation", 400);

@@ -11,6 +11,7 @@ const ERROR_MESSAGES = {
   duplicate: "That slug or ID already exists.",
   db: "Database error. Check the D1 binding and schema.",
   readonly: "This entity is read-only.",
+  csrf: "Security check failed. Reload the page and try again.",
   notfound: "Record not found.",
   r2: "R2 is not configured, so uploads are disabled.",
   upload: "Upload failed. Check file type and size.",
