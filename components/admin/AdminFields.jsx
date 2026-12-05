@@ -311,8 +311,12 @@ function profileJson(rows) {
     const hi = splitText(row.hiText, row.kind);
     const en = splitText(row.enText, row.kind);
     if (!hi.length && !en.length) continue;
-    const block = { kind: row.kind, title: row.title, hi, en };
-    if (row.tab.hi || row.tab.en) block.tab = row.tab;
+    const title = {
+      hi: row.title.hi || "प्रोफ़ाइल",
+      en: row.title.en || "Profile",
+    };
+    const block = { kind: row.kind, title, hi, en };
+    if (row.tab?.hi || row.tab?.en) block.tab = row.tab;
     if (row.kind === "quote" && (row.label.hi || row.label.en)) block.label = row.label;
     out.push(block);
   }
@@ -332,17 +336,19 @@ export function ProfileField({ name, initialValue }) {
 
   return (
     <div className="admin-repeat">
-      {rows.map((row, i) => (
+      <span className="admin-help">
+        The first section is the main profile. Use “+ Add section” only when you need a new
+        heading or tab.
+      </span>
+      {rows.map((row, i) => {
+        const named =
+          rows.length > 1 ||
+          (row.title.hi && row.title.hi !== "प्रोफ़ाइल") ||
+          (row.title.en && row.title.en !== "Profile");
+        return (
         <div className="admin-repeat__row admin-repeat__row--profile" key={i}>
           <div className="admin-repeat__head">
-            <label>
-              Section type
-              <select value={row.kind} onChange={(e) => patch(i, "kind", e.target.value)}>
-                <option value="paras">Paragraphs</option>
-                <option value="list">Numbered list</option>
-                <option value="quote">Quote</option>
-              </select>
-            </label>
+            <strong>Section {i + 1}</strong>
             <button
               type="button"
               className="admin-btn admin-btn--small"
@@ -352,29 +358,39 @@ export function ProfileField({ name, initialValue }) {
             </button>
           </div>
 
-          <div className="admin-row">
-            <label>
-              Group / tab (Hindi, optional)
-              <input maxLength={300} value={row.tab.hi} onChange={(e) => patchBi(i, "tab", "hi", e.target.value)} />
-              <Counter value={row.tab.hi} max={300} />
-            </label>
-            <label>
-              Group / tab (English, optional)
-              <input maxLength={300} value={row.tab.en} onChange={(e) => patchBi(i, "tab", "en", e.target.value)} />
-              <Counter value={row.tab.en} max={300} />
-            </label>
-          </div>
+          {named ? (
+            <div className="admin-row">
+              <label>
+                Section name (Hindi) — optional
+                <input
+                  maxLength={300}
+                  value={row.title.hi}
+                  placeholder="प्रोफ़ाइल"
+                  onChange={(e) => patchBi(i, "title", "hi", e.target.value)}
+                />
+                <Counter value={row.title.hi} max={300} />
+              </label>
+              <label>
+                Section name (English) — optional
+                <input
+                  maxLength={300}
+                  value={row.title.en}
+                  placeholder="Profile"
+                  onChange={(e) => patchBi(i, "title", "en", e.target.value)}
+                />
+                <Counter value={row.title.en} max={300} />
+              </label>
+            </div>
+          ) : null}
 
           <div className="admin-row">
             <label>
-              Heading (Hindi)
-              <input maxLength={300} value={row.title.hi} onChange={(e) => patchBi(i, "title", "hi", e.target.value)} />
-              <Counter value={row.title.hi} max={300} />
-            </label>
-            <label>
-              Heading (English)
-              <input maxLength={300} value={row.title.en} onChange={(e) => patchBi(i, "title", "en", e.target.value)} />
-              <Counter value={row.title.en} max={300} />
+              How should it look?
+              <select value={row.kind} onChange={(e) => patch(i, "kind", e.target.value)}>
+                <option value="paras">Normal paragraphs</option>
+                <option value="list">Numbered list</option>
+                <option value="quote">Highlighted quote</option>
+              </select>
             </label>
           </div>
 
@@ -416,7 +432,8 @@ export function ProfileField({ name, initialValue }) {
             </label>
           </div>
         </div>
-      ))}
+        );
+      })}
       <div>
         <button type="button" className="admin-btn" onClick={() => setRows((all) => [...all, emptySection()])}>
           + Add section
