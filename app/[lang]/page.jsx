@@ -21,7 +21,9 @@ export default async function Home({ params }) {
   const categories = await getStoryCategories();
   const base = `/${lang}`;
   const latest = t.issues[0];
-  const top = stories.filter((story) => story.featured).slice(0, 5);
+  const top = [...stories].sort((a, b) =>
+    Number(!!b.featured) - Number(!!a.featured) || (b.date || "").localeCompare(a.date || "")
+  ).slice(0, 5);
   const year = latest ? issueMetaFor(latest).year : null;
   const quarters = [1, 2, 3, 4].map((q) => ({ q, state: latest && t.issues.some((i) => { const m = issueMetaFor(i); return m.year === year && m.q === q; }) ? "live" : "soon" }));
 

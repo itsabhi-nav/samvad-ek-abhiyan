@@ -26,7 +26,7 @@ export default async function HomeStories({ searchParams }) {
       {params?.saved && <div className="admin-flash" role="status">Saved. Your selection will appear on the website shortly.</div>}
       {params?.error && <div className="admin-flash admin-flash--error" role="alert">{messages[params.error] || "Could not save. Please try again."}</div>}
       {unavailable ? <div className="admin-flash admin-flash--error">Stories could not be loaded. Please try again.</div> : (
-        <div className="admin-card"><p className="admin-muted">Select up to 5 published stories. Only selected stories appear here. If none are selected, the section is hidden.</p><HomeStoriesPicker stories={stories} csrf={csrf} /></div>
+        <div className="admin-card"><p className="admin-muted">Select up to 5 published stories to show first. Remaining spaces are filled with the latest published stories by date. If none are selected, the 5 latest stories are shown automatically.</p><HomeStoriesPicker stories={stories} csrf={csrf} /></div>
       )}
     </>
   );
