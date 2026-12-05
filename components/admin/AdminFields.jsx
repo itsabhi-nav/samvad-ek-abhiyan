@@ -4,6 +4,10 @@ import { useState } from "react";
 import { Counter } from "./LimitedFields";
 
 async function uploadFile(file, csrf) {
+  const isPdf = file.type === "application/pdf";
+  const isImage = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"].includes(file.type);
+  if (!isPdf && !isImage) throw new Error("file-type");
+  if (file.size > (isPdf ? 25 : 10) * 1024 * 1024) throw new Error(isPdf ? "pdf-size" : "image-size");
   const fd = new FormData();
   fd.append("_csrf", csrf);
   fd.append("file", file);
@@ -22,6 +26,9 @@ const UPLOAD_ERRORS = {
   upload: "This file could not be uploaded. Use a JPG, PNG, WebP or PDF under the size limit.",
   validation: "Please choose a file.",
   csrf: "Security check failed. Reload the page and try again.",
+  "file-type": "Choose a JPG, PNG, WebP, GIF, AVIF or PDF file.",
+  "image-size": "This photo is too large. Choose one under 10 MB.",
+  "pdf-size": "This PDF is too large. Choose one under 25 MB.",
 };
 
 function uploadError(code) {
@@ -90,7 +97,7 @@ export function MediaField({ name, initialValue, csrf, accept = "image/*" }) {
       <span className="admin-help admin-help--limit">
         {accept === "application/pdf"
           ? "PDF · Max 25 MB *"
-          : "JPG, PNG, WebP or GIF · Max 10 MB *"}
+          : "JPG, PNG, WebP, GIF or AVIF · Max 10 MB *"}
       </span>
       {accept === "application/pdf" ? null : (
         <span className="admin-help">Upload straight from your phone or computer.</span>

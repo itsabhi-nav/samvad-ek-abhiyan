@@ -85,7 +85,7 @@ export default async function WebsiteText({ searchParams }) {
                 csrf={csrf}
               />
           </div>
-          <div className="admin-actions">
+          <div className="admin-actions admin-form__actions">
             <button className="admin-btn admin-btn--primary" type="submit" disabled={!ready}>
               Save Hindi text
             </button>
@@ -106,7 +106,7 @@ export default async function WebsiteText({ searchParams }) {
                 csrf={csrf}
               />
           </div>
-          <div className="admin-actions">
+          <div className="admin-actions admin-form__actions">
             <button className="admin-btn admin-btn--primary" type="submit" disabled={!ready}>
               Save English text
             </button>
@@ -147,7 +147,7 @@ export default async function WebsiteText({ searchParams }) {
               rootLabel="Older issues"
             />
           </div>
-          <div className="admin-actions">
+          <div className="admin-actions admin-form__actions">
             <button className="admin-btn admin-btn--primary" type="submit" disabled={!ready}>
               Save magazine archive
             </button>

@@ -237,9 +237,9 @@ export default async function EntityList({ params, searchParams }) {
 
       <div className="admin-card">
         <form className="admin-search" method="get" action={`/admin/${entity}`}>
-          <input name="q" defaultValue={q} placeholder="Search…" />
+          <input type="search" name="q" defaultValue={q} placeholder={`Search ${cfg.label.toLowerCase()}…`} aria-label={`Search ${cfg.label.toLowerCase()}`} />
           {hasStatus ? (
-            <select name="status" defaultValue={status}>
+            <select name="status" defaultValue={status} aria-label="Filter by status">
               <option value="">All statuses</option>
               {statusOptions.map((s) => (
                 <option key={s} value={s}>
@@ -312,7 +312,7 @@ export default async function EntityList({ params, searchParams }) {
           </div>
         ) : (
           <p className="admin-empty">
-            {ready ? "Nothing here yet. Use the button above to add the first item." : "Connect the database to load items."}
+            {ready ? (q || status ? "No results found. Try a different search." : canEdit ? "Nothing here yet. Use the button above to add the first item." : "Nothing here yet.") : "Connect the database to load items."}
           </p>
         )}
 

@@ -58,8 +58,8 @@ export default async function Dashboard() {
           <p>Samvad content, media and audience.</p>
         </div>
         <div className="admin-actions">
-          <Link className="admin-btn" href="/admin/stories/new">
-            New story
+          <Link className="admin-btn admin-btn--primary" href="/admin/stories/new">
+            + New story
           </Link>
           <Link className="admin-btn" href="/admin/media">
             Upload media

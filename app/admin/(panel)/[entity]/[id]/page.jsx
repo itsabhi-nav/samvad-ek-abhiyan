@@ -318,12 +318,7 @@ export default async function EntityForm({ params, searchParams }) {
           <input type="hidden" name="_csrf" value={csrf} />
           <input type="hidden" name="_id" value={isNew ? "" : id} />
 
-          {isNew ? (
-            <div className="admin-note">
-              The page link, display order and ID are created automatically. Just fill in the
-              information below.
-            </div>
-          ) : null}
+          {isNew ? <div className="admin-note">Fill in the details below, then tap Create.</div> : null}
 
           <div className="admin-note admin-note--soft">
             <strong>How limits work:</strong> each text box shows a live counter (used / maximum).
@@ -348,7 +343,7 @@ export default async function EntityForm({ params, searchParams }) {
             </div>
           ))}
 
-          <div className="admin-actions">
+          <div className="admin-actions admin-form__actions">
             <button className="admin-btn admin-btn--primary" type="submit" disabled={!ready}>
               {isNew ? "Create" : "Save changes"}
             </button>

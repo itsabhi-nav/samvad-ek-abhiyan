@@ -140,7 +140,7 @@ export default async function SiteDetails({ searchParams }) {
             </label>
           </div>
 
-          <div className="admin-actions">
+          <div className="admin-actions admin-form__actions">
             <button className="admin-btn admin-btn--primary" type="submit" disabled={!ready}>
               Save details
             </button>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const GROUPS = [
   {
@@ -29,11 +29,22 @@ export default function AdminNav({ entities, csrf, username }) {
   const pathname = usePathname() || "/admin";
   const byKey = new Map(entities.map((e) => [e.key, e]));
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef(null);
+  const current = pathname === "/admin" ? "Dashboard" :
+    GROUPS.flatMap((group) => [
+      ...group.keys.map((key) => ({ href: `/admin/${key}`, label: byKey.get(key)?.label })),
+      ...(group.custom || []),
+    ]).find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.label || "Admin";
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
   useEffect(() => {
     if (!menuOpen) return;
-    function onKeyDown(event) { if (event.key === "Escape") setMenuOpen(false); }
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
+    }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
@@ -43,9 +54,9 @@ export default function AdminNav({ entities, csrf, username }) {
       <div className="admin-nav__top">
         <Link className="admin-nav__brand" href="/admin" onClick={() => setMenuOpen(false)}>
           Samvad Admin
-          <small>Content & operations</small>
+          <small><span className="admin-nav__desktop-subtitle">Content & operations</span><span className="admin-nav__mobile-subtitle">{current}</span></small>
         </Link>
-        <button className="admin-nav__toggle" type="button" aria-expanded={menuOpen}
+        <button ref={toggleRef} className="admin-nav__toggle" type="button" aria-expanded={menuOpen}
           aria-controls="admin-navigation-links" onClick={() => setMenuOpen((open) => !open)}>
           <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span> {menuOpen ? "Close" : "Menu"}
         </button>
@@ -54,12 +65,12 @@ export default function AdminNav({ entities, csrf, username }) {
       <div id="admin-navigation-links" className={`admin-nav__links${menuOpen ? " is-open" : ""}`} onClick={(event) => {
         if (event.target.closest("a")) setMenuOpen(false);
       }}>
-      <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>
+      <Link className="admin-nav__dashboard" href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>
         Dashboard
       </Link>
 
       {GROUPS.map((group) => (
-        <div key={group.title}>
+        <div className="admin-nav__section" key={group.title}>
           <div className="admin-nav__group">{group.title}</div>
           {group.keys.map((key) => {
             const item = byKey.get(key);
