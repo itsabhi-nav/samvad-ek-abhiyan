@@ -4,6 +4,7 @@ import { requirePageAdmin } from "@/lib/admin-guard";
 import { getEntity } from "@/lib/admin-entities";
 import { dbReady, qAll, qFirst } from "@/lib/db";
 import { initiativeDocument } from "@/lib/initiative-document";
+import EditorForm from "@/components/admin/EditorForm";
 import {
   DeleteButton,
   FactsField,
@@ -134,7 +135,7 @@ function Field({ field: f, value, options, isNew, row, csrf }) {
     return (
       <label>
         {label}
-        <select name={f.name} defaultValue={value ?? ""}>
+        <select name={f.name} defaultValue={value ?? ""} required={!!f.required}>
           <option value="">—</option>
           {values.map((o) => (
             <option key={o.value} value={o.value}>
@@ -151,7 +152,7 @@ function Field({ field: f, value, options, isNew, row, csrf }) {
     const obj = typeof value === "object" && value ? value : { hi: "", en: "" };
     const multiline = f.type !== "bilingual-text";
     return (
-      <div className="admin-field">
+      <div className="admin-field" data-required-bilingual={f.required ? "true" : undefined}>
         <span className="admin-field__label">{label}</span>
         <LimitedBilingual
           name={f.name}
@@ -186,6 +187,7 @@ function Field({ field: f, value, options, isNew, row, csrf }) {
           step={f.type === "number" ? "any" : undefined}
           name={f.name}
           defaultValue={value ?? ""}
+          required={!!f.required}
         />
         {f.help ? <span className="admin-help">{f.help}</span> : null}
       </label>
@@ -195,7 +197,7 @@ function Field({ field: f, value, options, isNew, row, csrf }) {
   return (
     <label>
       {label}
-      <LimitedInput name={f.name} defaultValue={value ?? ""} max={f.max || 2000} />
+      <LimitedInput name={f.name} defaultValue={value ?? ""} max={f.max || 2000} required={!!f.required} />
       {f.help ? <span className="admin-help">{f.help}</span> : null}
     </label>
   );
@@ -314,16 +316,13 @@ export default async function EntityForm({ params, searchParams }) {
       {loadError ? <div className="admin-flash admin-flash--error">{loadError}</div> : null}
 
       <div className="admin-card">
-        <form action={`/api/admin/save/${entity}`} method="post" className="admin-form">
+        <EditorForm action={`/api/admin/save/${entity}`} method="post" className="admin-form">
           <input type="hidden" name="_csrf" value={csrf} />
           <input type="hidden" name="_id" value={isNew ? "" : id} />
 
-          {isNew ? <div className="admin-note">Fill in the details below, then tap Create.</div> : null}
-
           <div className="admin-note admin-note--soft">
-            <strong>How limits work:</strong> each text box shows a live counter (used / maximum).
-            Fields marked <span className="admin-required">required</span> must be filled. A number
-            followed by <b>*</b> is the maximum file size allowed.
+            Complete fields marked <span className="admin-required">required</span>. For Hindi/English
+            fields, one language is enough. File size limits appear beside each upload.
           </div>
 
           {sections.map((section) => (
@@ -351,7 +350,7 @@ export default async function EntityForm({ params, searchParams }) {
               Cancel
             </Link>
           </div>
-        </form>
+        </EditorForm>
 
         {!isNew ? (
           <form
