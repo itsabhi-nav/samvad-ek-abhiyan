@@ -26,7 +26,7 @@ const EXPORTS = {
 function csvCell(value) {
   let s = value == null ? "" : String(value);
   s = s.replace(/\0/g, "");
-  if (/^[=+\-@]/.test(s)) s = `'${s}`;
+  if (/^[\s\u0000-\u001f]*[=+\-@\t\r\n]/.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
 }
 

@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const esbuild = require(process.cwd() + '/node_modules/esbuild');
+(async () => {
+ const result = await esbuild.build({entryPoints:['lib/media-cleanup.js'],bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'mock',setup(build){build.onResolve({filter:/^\.\/(db|cf)$/}, args=>({path:args.path,namespace:'mock'}));build.onLoad({filter:/.*/,namespace:'mock'}, args=>({contents:args.path==='./db' ? 'export const qFirst=(...a)=>globalThis.mockFirst(...a); export const qRun=(...a)=>globalThis.mockRun(...a);' : 'export const cfEnv=async()=>({}); export const getMEDIA=async()=>globalThis.mockBucket;',loader:'js'}));}}]});
+ const m={exports:{}}; new Function('module','exports', result.outputFiles[0].text)(m,m.exports);
+ const {cleanupMediaUrls,mediaUrlsFromRow}=m.exports;
+ const url='/api/media/uploads/test/shared.pdf';
+ const documentBundle = await esbuild.build({entryPoints:['lib/initiative-document.js'],bundle:true,platform:'node',format:'cjs',write:false});
+ const documentModule={exports:{}}; new Function('module','exports',documentBundle.outputFiles[0].text)(documentModule,documentModule.exports);
+ const {initiativeDocument}=documentModule.exports;
+ assert.equal(initiativeDocument(url, 'hi').href, url);
+ assert.equal(initiativeDocument(JSON.stringify({hi:{href:url,label:'Hindi'},en:{href:'/other.pdf',label:'English'}}), 'hi').label, 'Hindi');
+ assert.equal(initiativeDocument('javascript:alert(1)'), null);
+ const cfg={table:'initiatives',fields:[{name:'document',type:'file'}]};
+ assert.deepEqual(mediaUrlsFromRow(cfg,{document:JSON.stringify({hi:{href:url},en:{href:'/api/media/uploads/test/english.pdf'}})}),[url,'/api/media/uploads/test/english.pdf']);
+ let deleted=0, rows=0, referenced=true, fail=false;
+ global.mockFirst=async (query,params)=>referenced && query.includes('initiatives') && query.includes('document') && params[0]==='uploads/test/shared.pdf' ? {x:1}:null;
+ global.mockRun=async()=>{rows++}; global.mockBucket={delete:async()=>{if(fail)throw Error('R2 unavailable');deleted++}};
+ let [out]=await cleanupMediaUrls([url]); assert.equal(out.referenced,true); assert.equal(deleted,0); assert.equal(rows,0);
+ referenced=false; fail=true; [out]=await cleanupMediaUrls([url]); assert.equal(out.deleted,false); assert.equal(rows,0);
+ fail=false; [out]=await cleanupMediaUrls([url]); assert.equal(out.deleted,true); assert.equal(deleted,1); assert.equal(rows,1);
+ console.log('Media reference, legacy document extraction, failed deletion and unused cleanup checks passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});

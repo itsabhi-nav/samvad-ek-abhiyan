@@ -1,5 +1,5 @@
 // Usage: node scripts/hash-password.mjs 'your-strong-password'
-// Prints: pbkdf2$210000$<salt-b64>$<hash-b64>
+// Prints: pbkdf2$100000$<salt-b64>$<hash-b64> (Workers' PBKDF2 limit)
 const { subtle } = globalThis.crypto;
 const enc = new TextEncoder();
 
@@ -11,7 +11,7 @@ if (!password || password.length < 12) {
   process.exit(1);
 }
 
-const iterations = 210000;
+const iterations = 100000;
 const salt = crypto.getRandomValues(new Uint8Array(16));
 const key = await subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
 const bits = await subtle.deriveBits(

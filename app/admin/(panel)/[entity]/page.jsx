@@ -15,6 +15,7 @@ import { DeleteButton } from "@/components/admin/AdminFields";
 export const dynamic = "force-dynamic";
 
 const ERROR_MESSAGES = {
+  inuse: "This file is still used on the website. Remove it from the content before deleting it.",
   validation: "Please check the required fields and try again.",
   duplicate: "A similar item already exists. Change the title a little and save again.",
   db: "The database could not complete this. Please try again.",

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { DELETE_BLOCKED, getEntity } from "@/lib/admin-entities";
 import { requireAdminApi, verifyCsrf } from "@/lib/auth";
 import { qFirst, qRun } from "@/lib/db";
-import { getMEDIA } from "@/lib/cf";
 import { logAudit } from "@/lib/audit";
 import { cleanupMediaUrls, mediaUrlsFromRow } from "@/lib/media-cleanup";
 
@@ -50,19 +49,12 @@ export async function POST(req, { params }) {
 
   try {
     if (entity === "media") {
-      if (row.r2_key) {
-        const bucket = await getMEDIA();
-        if (bucket) {
-          try {
-            await bucket.delete(row.r2_key);
-          } catch (e) {
-            console.warn("[admin/delete] R2 delete failed:", e?.message || e);
-          }
-        }
-      }
+      const [result] = await cleanupMediaUrls([row.url || row.r2_key]);
+      if (result?.referenced) return fail(req, entity, "inuse", 409);
+      if (!result?.deleted) return fail(req, entity, "db", 500);
+    } else {
+      await qRun(`DELETE FROM ${cfg.table} WHERE ${cfg.pk} = ?`, [id]);
     }
-
-    await qRun(`DELETE FROM ${cfg.table} WHERE ${cfg.pk} = ?`, [id]);
 
     // Content delete: also remove its uploaded photos/PDFs when unused.
     if (entity !== "media" && !cfg.readOnly) {

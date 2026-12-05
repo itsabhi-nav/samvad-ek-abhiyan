@@ -114,7 +114,7 @@ export async function POST(req) {
   }
 
   try {
-    await qRun("UPDATE site_settings SET value = ? WHERE key = 'site'", [JSON.stringify(next)]);
+    await qRun("INSERT INTO site_settings (key, value) VALUES ('site', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [JSON.stringify(next)]);
   } catch (e) {
     console.warn("[admin/site] save failed:", e?.message || e);
     return fail(req, "db", 500);

@@ -12,6 +12,7 @@ import CtaBand from "@/components/CtaBand";
 import AdStrip from "@/components/AdStrip";
 import SubscribeStrip from "@/components/SubscribeStrip";
 import { ArrowLeft, ArrowUpRight, WhatsAppIcon } from "@/components/Icons";
+import { initiativeDocument } from "@/lib/initiative-document";
 
 export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
@@ -32,6 +33,7 @@ export default async function InitiativeDetail({ params }) {
   const { lang, slug } = await params;
   const x = await getInitiative(slug);
   if (!x) notFound();
+  const document = initiativeDocument(x.document, lang);
 
   const t = await getSiteContent(lang);
   const p = t.initiativesPage;
@@ -75,6 +77,11 @@ export default async function InitiativeDetail({ params }) {
           </aside>
           <div className="article-body">
             {x.body[lang].map((para, i) => <p key={i} className={i === 0 ? "dropcap" : undefined}>{para}</p>)}
+            {document && (
+              <p><a className="btn btn--primary" href={document.href} target="_blank" rel="noopener noreferrer">
+                {document.label || (lang === "hi" ? "पीडीएफ देखें" : "View PDF")} <ArrowUpRight />
+              </a></p>
+            )}
             {x.gallery?.length > 0 && (
               <div className="ini-gallery">
                 <span className="label">{p.galleryTitle}</span>

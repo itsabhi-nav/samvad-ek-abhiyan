@@ -1,5 +1,5 @@
 name = "samvad-ek-abhiyan"
-main = ".open-next/worker.js"
+main = "worker-entry.mjs"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 
@@ -9,29 +9,22 @@ directory = ".open-next/assets"
 binding = "ASSETS"
 
 [vars]
-# No values hardcoded here on purpose.
-# Set SITE_URL / NEXT_PUBLIC_SITE_URL + admin secrets in:
-#   - Cloudflare dashboard -> Worker -> Settings -> Variables  (runtime + builds)
-#   - .env.local                                               (local build/dev)
-#   - .dev.vars                                                (local wrangler dev)
+SITE_URL = "https://samvadabhiyaan.com"
+NEXT_PUBLIC_SITE_URL = "https://samvadabhiyaan.com"
+STRICT_FORMS = "1"
 
 # ============================================================================
-# D1 (SQLite) — ENABLE LATER (frontend-first deploy keeps this off)
-# 1) npx wrangler d1 create samvad
-# 2) uncomment the 4 lines below and paste the printed database_id
-# 3) npx wrangler deploy
+# D1 (SQLite)
 # ============================================================================
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "samvad"
-# database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
-# migrations_dir = "db/migrations"
+[[d1_databases]]
+binding = "DB"
+database_name = "samvad"
+database_id = "d932f65c-5007-4103-a8bf-b910c938080c"
+migrations_dir = "db/migrations"
 
 # ============================================================================
-# R2 (images + PDFs) — ENABLE LATER
-# 1) npx wrangler r2 bucket create samvad-media
-# 2) uncomment below
+# R2 (images + PDFs)
 # ============================================================================
-# [[r2_buckets]]
-# binding = "MEDIA"
-# bucket_name = "samvad-media"
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "samvad-media"

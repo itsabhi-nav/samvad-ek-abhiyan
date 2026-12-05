@@ -23,7 +23,12 @@ function redirect(req, path) {
 
 function safeNext(value) {
   const s = String(value || "");
-  return s.startsWith("/admin") && !s.startsWith("//") ? s : "/admin";
+  if (!s.startsWith("/admin") || s.includes("\\")) return "/admin";
+  try {
+    const url = new URL(s, "https://admin.invalid");
+    return url.origin === "https://admin.invalid" && (url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
+      ? `${url.pathname}${url.search}${url.hash}` : "/admin";
+  } catch { return "/admin"; }
 }
 
 export async function POST(req) {

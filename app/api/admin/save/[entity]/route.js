@@ -4,6 +4,7 @@ import { requireAdminApi, verifyCsrf } from "@/lib/auth";
 import { qFirst, qRun } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { cleanupMediaUrls, mediaUrlsFromRow } from "@/lib/media-cleanup";
+import { initiativeDocument } from "@/lib/initiative-document";
 
 export const dynamic = "force-dynamic";
 
@@ -143,6 +144,11 @@ export async function POST(req, { params }) {
     } catch {
       oldRow = null;
     }
+  }
+
+  // Keep legacy language-specific PDFs intact when the editor leaves the file unchanged.
+  if (entity === "initiatives" && oldRow?.document && data.document === initiativeDocument(oldRow.document)?.href) {
+    data.document = oldRow.document;
   }
 
   const cols = [];

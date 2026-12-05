@@ -36,13 +36,8 @@ export async function POST(req) {
 
   const DB = await getDB();
   if (!DB) {
-    // Frontend-first deploy: D1 not created yet. Don't break the form.
-    // Set STRICT_FORMS=1 once D1 is live to reject instead of no-op.
-    console.warn("[enquiry] DB not configured — enquiry not stored", { name, email, type });
-    if (process.env.STRICT_FORMS === "1") {
-      return NextResponse.json({ ok: false, error: "database not configured" }, { status: 503 });
-    }
-    return NextResponse.json({ ok: true, stored: false });
+    console.warn("[enquiry] DB not configured — enquiry not stored");
+    return NextResponse.json({ ok: false, error: "database not configured" }, { status: 503 });
   }
 
   try {
@@ -68,6 +63,7 @@ export async function POST(req) {
 
     return NextResponse.json({ ok: true, id, mailed: !!mail.sent });
   } catch (e) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+    console.error("[enquiry] database write failed", e?.message || e);
+    return NextResponse.json({ ok: false, error: "could not save enquiry" }, { status: 503 });
   }
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requirePageAdmin } from "@/lib/admin-guard";
 import { getEntity } from "@/lib/admin-entities";
 import { dbReady, qAll, qFirst } from "@/lib/db";
+import { initiativeDocument } from "@/lib/initiative-document";
 import {
   DeleteButton,
   FactsField,
@@ -248,6 +249,8 @@ export default async function EntityForm({ params, searchParams }) {
     if (f.type === "hidden") continue;
     if (f.type.startsWith("bilingual")) {
       values[f.name] = isNew ? { hi: "", en: "" } : bilingual(row?.[f.name]);
+    } else if (entity === "initiatives" && f.name === "document") {
+      values[f.name] = isNew ? "" : initiativeDocument(row?.document)?.href || "";
     } else if (f.type === "checkbox") {
       values[f.name] = isNew ? !!f.default : !!row?.[f.name];
     } else if (f.type === "facts" || f.type === "gallery" || f.type === "profile") {

@@ -33,16 +33,8 @@ deploy is verified and the owner approves the DNS change.
 ## 2. Current status (short)
 
 - Code is feature-complete for the admin/backend, tested locally with local D1 + R2.
-- **Not deployed yet.** The blocker is Cloudflare login:
-
-  ```bash
-  cd /Users/Abhinav/Downloads/personal--/samvad-ek-Abhiyan
-  npx wrangler login
-  ```
-
-- `wrangler.toml` currently has D1/R2 bindings enabled with `database_id = "local-test"`
-  for local preview. **This change is intentionally uncommitted.** Replace with the real
-  D1 id before deploying.
+- Deployed to the Cloudflare `workers.dev` test URL; production domain still uses Netlify.
+- D1 and R2 are configured and seeded. See section 11 for verified status and remaining work.
 - Free Cloudflare plan is a hard requirement. No paid upgrade.
 - The owner is non-technical: admin UX must stay friendly (no JSON, IDs, slugs, order fields).
 
@@ -321,6 +313,40 @@ npm run hash-password -- "a long random password"
 
 ## 11. Cloudflare deployment (next steps)
 
+**Progress, 5 December 2026 (supersedes older deployment status below):** Wrangler authenticated. The Cloudflare D1 database
+`samvad` was created (ID `d932f65c-5007-4103-a8bf-b910c938080c`), configured in
+`wrangler.toml`, and initialized with schema, seed, and migration 0003. Verified
+counts: 9 stories, 6 people, 2 initiatives, 2 issues, 7 videos, 6 settings.
+Do not rerun the seed on an existing database: it can overwrite editorial edits.
+R2 was activated by the owner and the `samvad-media` Standard bucket was created.
+The Worker was deployed to `https://samvad-ek-abhiyan.dubeyabhinav100.workers.dev`.
+Its generated login is in the ignored, private `.wrangler/samvad-admin-login.txt`.
+Public pages, admin login, D1, form submissions, R2 upload, shared-file protection,
+and deletion passed live smoke tests; test data was removed. Email is not configured.
+Live login with 210k PBKDF2 failed, and 100k PBKDF2 used too much CPU. Login now
+uses `random-v1`: an HMAC verifier keyed by SESSION_SECRET for the existing
+21-byte cryptographically random password only. Never use it with a human-chosen
+password. If SESSION_SECRET is rotated, regenerate the verifier with the same new
+secret or login will fail. PBKDF2 remains supported for other deployments.
+The revised worker was deployed and four successful login checks measured
+95 ms cold and 13, 8, 7 ms warm. Wrong password, CSRF, and rate limiting passed.
+Anonymous HTML is cached at each Cloudflare location for 30 seconds; cached page
+requests measured 0–1 ms CPU. Admin, cookies, APIs, query strings and Next.js RSC
+requests bypass that cache; edits may take up to 30 seconds to show to anonymous
+visitors. Uncached and cold requests have exceeded Workers Free's documented 10 ms
+budget; Cloudflare allows some rollover, so success is not proof of Free-plan
+reliability. Investigate before cutover. Netlify and DNS are unchanged.
+
+Forms now fail rather than report success when D1 is unavailable; uploads validate
+file signatures and clean up on failed DB inserts. PDF.js was upgraded to 4.10.38,
+the matching worker is `public/pdf.worker.min.mjs`, and PDF eval is disabled.
+`npm audit` returned zero vulnerabilities after dependency updates. Both languages,
+admin entities, CSV exports, CRUD, auth protections, uploads and form writes were
+smoke-tested on Cloudflare; settings, website text, PDF display and logout were
+tested against an isolated local database. The browser automation environment
+failed to start, so visual/mobile and browser PDF interaction still need checking.
+Enquiry notification email and newsletter sending are not configured.
+
 Blocked until the owner runs `npx wrangler login`.
 
 Then:
@@ -390,7 +416,7 @@ for the server handler at the time of writing).
 - `npm run build` can intermittently fail in `next/font` with
   `TypeError: Cannot read properties of null (reading '1')`. Just retry.
 - Never commit `.env.local`, `.dev.vars`, `db/seed.sql`, or secrets.
-- `wrangler.toml` currently points at `local-test`; do not deploy it like that.
+- `wrangler.toml` points at the live test D1 database; use isolated local state for destructive tests.
 - In `.dev.vars`, an escaped `\$` in the PBKDF2 hash breaks login. Keep `$`.
 - D1 does not like very complex `LIKE`/`GLOB` patterns; media reference checks use
   `instr(column, ?) > 0` instead.

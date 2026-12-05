@@ -19,6 +19,18 @@ const EXT = {
 const MAX_IMAGE = 10 * 1024 * 1024;
 const MAX_PDF = 25 * 1024 * 1024;
 
+function matchesType(bytes, type) {
+  const starts = (...signature) => signature.every((b, i) => bytes[i] === b);
+  const ascii = (start, end) => String.fromCharCode(...bytes.subarray(start, end));
+  if (type === "image/jpeg") return starts(0xff, 0xd8, 0xff);
+  if (type === "image/png") return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  if (type === "image/gif") return ["GIF87a", "GIF89a"].includes(ascii(0, 6));
+  if (type === "image/webp") return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+  if (type === "image/avif") return ascii(4, 8) === "ftyp" && /avif|avis/.test(ascii(8, Math.min(bytes.length, 64)));
+  if (type === PDF_TYPE) return ascii(0, Math.min(bytes.length, 1024)).includes("%PDF-");
+  return false;
+}
+
 function wantsJson(req) {
   return (req.headers.get("accept") || "").includes("application/json");
 }
@@ -53,6 +65,9 @@ export async function POST(req) {
   if (!isPdf && file.size > MAX_IMAGE) return fail(req, "upload", 413);
   if (!file.size) return fail(req, "validation", 400);
 
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!matchesType(bytes, type)) return fail(req, "upload", 415);
+
   const bucket = await getMEDIA();
   if (!bucket) return fail(req, "r2", 503);
 
@@ -68,7 +83,7 @@ export async function POST(req) {
 
   let publicUrl;
   try {
-    await bucket.put(key, await file.arrayBuffer(), {
+    await bucket.put(key, bytes, {
       httpMetadata: { contentType: type },
     });
     const env = await cfEnv();
@@ -90,6 +105,9 @@ export async function POST(req) {
     );
   } catch (e) {
     console.warn("[admin/upload] db insert failed:", e?.message || e);
+    try { await bucket.delete(key); } catch (cleanupError) {
+      console.error("[admin/upload] orphan cleanup failed:", cleanupError?.message || cleanupError);
+    }
     return fail(req, "db", 500);
   }
 

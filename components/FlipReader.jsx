@@ -44,9 +44,10 @@ export default function FlipReader({ pdf, title, startPage = 1, t }) {
 
     (async () => {
       try {
-        const pdfjs = await import("pdfjs-dist/build/pdf");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
-        doc = await pdfjs.getDocument(pdf).promise;
+        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+        // Defense in depth for untrusted PDF documents.
+        doc = await pdfjs.getDocument({ url: pdf, isEvalSupported: false }).promise;
         if (dead) return;
         const first = await doc.getPage(1);
         const base = first.getViewport({ scale: 1 });
