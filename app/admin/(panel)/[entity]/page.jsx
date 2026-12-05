@@ -88,6 +88,14 @@ function Cell({ cfg, row, column }) {
     const text = String(row.message || "");
     return <span title={text}>{text.length > 90 ? `${text.slice(0, 90)}…` : text || "—"}</span>;
   }
+  if (column === "email") {
+    const value = String(row.email || "");
+    return value ? <a href={`mailto:${value}`}>{value}</a> : <span className="admin-muted">—</span>;
+  }
+  if (column === "phone") {
+    const value = String(row.phone || "");
+    return value ? <a href={`tel:${value.replace(/[^\d+]/g, "")}`}>{value}</a> : <span className="admin-muted">—</span>;
+  }
   if (column === "type") {
     const value = String(row.type || "");
     return value ? value.charAt(0).toUpperCase() + value.slice(1) : "—";
