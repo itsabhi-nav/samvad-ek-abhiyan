@@ -80,7 +80,7 @@ ul { margin: 0; }
 
 /* ---------- controls ---------- */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); min-height: 48px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); font-weight: 500; font-size: var(--text-md); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.btn svg { width: 16px; height: 16px; transition: transform var(--dur-short) var(--ease-out); }
+.btn svg { width: 16px; height: 16px; flex: none; transition: transform var(--dur-short) var(--ease-out); }
 .btn:hover svg { transform: translateX(3px); }
 .btn:active { transform: scale(0.97); }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
