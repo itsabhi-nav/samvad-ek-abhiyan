@@ -1,9 +1,40 @@
 import app from "./.open-next/worker.js";
+import { SITE_IMAGES } from "./lib/site-images.js";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
 // Cache anonymous HTML briefly at each Cloudflare location. Admin, APIs, cookies,
 // Next.js navigation requests and query strings always reach the application.
 const TTL = 30;
+const siteImages = new Set(SITE_IMAGES);
+let imageSettings = { expires: 0, values: {} };
+async function imageResponse(request, env) {
+  const path = new URL(request.url).pathname;
+  if (!siteImages.has(path) || !["GET", "HEAD"].includes(request.method)) return null;
+  try {
+    if (Date.now() >= imageSettings.expires) {
+      try {
+        const row = await env.DB.prepare("SELECT value FROM site_settings WHERE key = ?").bind("siteImageOverrides").first();
+        let values = {};
+        try { values = JSON.parse(row?.value || "{}"); } catch { /* Use original images. */ }
+        imageSettings = { expires: Date.now() + 30000, values: values && typeof values === "object" ? values : {} };
+      } catch (error) { console.warn("[site-images] settings unavailable", error?.message || error); }
+    }
+    const override = imageSettings.values[path];
+    if (typeof override === "string" && /^\/api\/media\/uploads\/[a-zA-Z0-9/._-]+$/.test(override)) {
+      return new Response(null, { status: 302, headers: { Location: override, "Cache-Control": "public, max-age=30" } });
+    }
+    const object = await env.MEDIA.get(`samvad-legacy-20261205/${path.slice("/images/".length)}`);
+    if (object) {
+      const headers = new Headers({ "Cache-Control": "public, max-age=30", "X-Content-Type-Options": "nosniff" });
+      object.writeHttpMetadata(headers);
+      headers.set("Content-Length", String(object.size));
+      headers.set("X-Samvad-Image-Source", "r2");
+      return new Response(request.method === "HEAD" ? null : object.body, { headers });
+    }
+  } catch (error) { console.warn("[site-images] storage unavailable", error?.message || error); }
+  // Allow an asset fallback in local or older deployments where one exists.
+  return env.ASSETS.fetch(request);
+}
 function cacheable(request) {
   const url = new URL(request.url);
   return request.method === "GET" && /^\/(?:hi|en)(?:\/[^.]*)?$/.test(url.pathname)
@@ -16,6 +47,8 @@ function cacheable(request) {
 
 export default {
   async fetch(request, env, ctx) {
+    const image = await imageResponse(request, env);
+    if (image) return image;
     if (!cacheable(request) || !globalThis.caches?.default) return app.fetch(request, env, ctx);
     const cache = caches.default;
     const key = new Request(request.url, { method: "GET" });

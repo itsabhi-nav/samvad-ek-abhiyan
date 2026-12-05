@@ -16,6 +16,8 @@ routes = [
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
+run_worker_first = ["/images/*"]
+html_handling = "none"
 
 [vars]
 SITE_URL = "https://samvadabhiyaan.com"

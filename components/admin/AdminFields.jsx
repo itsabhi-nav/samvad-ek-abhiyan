@@ -83,7 +83,7 @@ export function MediaField({ name, initialValue, csrf, accept = "image/*" }) {
               Open uploaded PDF
             </a>
           ) : (
-            <img src={url} alt="" />
+            <img src={url} alt="" loading="lazy" />
           )}
           <button type="button" className="admin-btn" onClick={() => setUrl("")}>
             Remove
