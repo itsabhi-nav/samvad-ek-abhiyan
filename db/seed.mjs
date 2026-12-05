@@ -57,30 +57,19 @@ storyCategories.forEach((c, i) => {
 ON CONFLICT(id) DO UPDATE SET image=excluded.image,name=excluded.name,blurb=excluded.blurb,ord=excluded.ord;`);
 });
 
-// ---------- story authors (content.*.people + founder) ----------
-const hiPeople = content.hi.people || [];
-const enPeople = content.en.people || [];
-mergeLang(hiPeople, enPeople, "id").forEach((m, i) => {
-  const { hi, en } = m;
-  out.push(`INSERT INTO story_authors (id,photo,name,role,text,ord,status) VALUES
-(${esc(m.key)},${esc(hi?.photo || en?.photo)},
- ${J(both(hi, en, "name"))},${J(both(hi, en, "role"))},${J(both(hi, en, "text"))},${i},'published')
-ON CONFLICT(id) DO UPDATE SET photo=excluded.photo,name=excluded.name,role=excluded.role,text=excluded.text;`);
-});
-// founder as 'aarti'
-out.push(`INSERT INTO story_authors (id,photo,name,role,text,ord,status) VALUES
-('aarti','/images/aarti-singh.jpg',
- ${J({ hi: content.hi.founder?.name, en: content.en.founder?.name })},
- ${J({ hi: content.hi.founder?.role, en: content.en.founder?.role })},
- ${J({ hi: content.hi.founder?.bio, en: content.en.founder?.bio })},-1,'published')
-ON CONFLICT(id) DO UPDATE SET name=excluded.name,role=excluded.role,text=excluded.text;`);
-
 // ---------- stories ----------
+// Authors are People now: map the static short ids to the person ids in `people`.
+const AUTHOR_TO_PERSON = {
+  aarti: "aarti-singh",
+  anil: "anil-atri",
+  dhananjay: "dhananjay-singh",
+  satyendra: "satyendra-singh",
+};
 stories.forEach((s, i) => {
   out.push(`INSERT INTO stories
 (id,slug,status,date,category,author_id,image,position,read_mins,featured,ord,title,excerpt,quote,body,seo,created_at,updated_at)
 VALUES
-(${esc(s.slug)},${esc(s.slug)},'published',${esc(s.date)},${esc(s.category)},${esc(s.authorId)},
+(${esc(s.slug)},${esc(s.slug)},'published',${esc(s.date)},${esc(s.category)},${esc(AUTHOR_TO_PERSON[s.authorId] || s.authorId)},
  ${esc(s.image)},${esc(s.position)},${N(s.readMins)},${B(s.featured)},${i},
  ${J(s.title)},${J(s.excerpt)},${J(s.quote)},${J(s.body)},NULL,datetime('now'),datetime('now'))
 ON CONFLICT(id) DO UPDATE SET slug=excluded.slug,title=excluded.title,excerpt=excluded.excerpt,body=excluded.body,updated_at=datetime('now');`);

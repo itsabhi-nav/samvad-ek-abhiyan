@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const GROUPS = [
   {
     title: "Content",
-    keys: ["stories", "story_categories", "story_authors", "people", "initiatives", "initiative_categories", "issues"],
+    keys: ["stories", "story_categories", "people", "initiatives", "initiative_categories", "issues"],
     custom: [{ href: "/admin/pages", label: "Website text" }],
   },
   {
