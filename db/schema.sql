@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS stories (
   category   TEXT,                   -- -> story_categories.id
   author_id  TEXT,                   -- -> story_authors.id | 'aarti' | 'team'
   image      TEXT,
+  gallery    TEXT DEFAULT '[]',      -- JSON [{src,caption:{hi,en}}]
   position   TEXT,
   read_mins  INTEGER,
   featured   INTEGER NOT NULL DEFAULT 0,
