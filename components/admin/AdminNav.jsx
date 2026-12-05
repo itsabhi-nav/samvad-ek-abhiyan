@@ -8,7 +8,7 @@ const GROUPS = [
   {
     title: "Content",
     keys: ["stories", "story_categories", "people", "initiatives", "initiative_categories", "issues"],
-    custom: [{ href: "/admin/pages", label: "Website text" }],
+    custom: [{ href: "/admin/home-stories", label: "Homepage stories" }, { href: "/admin/pages", label: "Website text" }],
   },
   {
     title: "Pathshaala",

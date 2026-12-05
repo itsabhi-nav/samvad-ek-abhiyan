@@ -188,6 +188,7 @@ export default async function EntityList({ params, searchParams }) {
           </p>
         </div>
         <div className="admin-actions">
+          {entity === "stories" && <Link className="admin-btn" href="/admin/home-stories">Choose homepage stories</Link>}
           {canEdit ? (
             <Link className="admin-btn admin-btn--primary" href={`/admin/${entity}/new`}>
               + New {singular}

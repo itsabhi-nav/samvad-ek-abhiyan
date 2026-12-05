@@ -21,7 +21,7 @@ export default async function Home({ params }) {
   const categories = await getStoryCategories();
   const base = `/${lang}`;
   const latest = t.issues[0];
-  const top = stories.slice(0, 4);
+  const top = stories.filter((story) => story.featured).slice(0, 5);
   const year = latest ? issueMetaFor(latest).year : null;
   const quarters = [1, 2, 3, 4].map((q) => ({ q, state: latest && t.issues.some((i) => { const m = issueMetaFor(i); return m.year === year && m.q === q; }) ? "live" : "soon" }));
 
@@ -35,7 +35,7 @@ export default async function Home({ params }) {
         </div>
       </section>
 
-      <section className="section light">
+      {top.length > 0 && <section className="section light">
         <div className="container">
           <div className="section-head">
             <Reveal>
@@ -64,7 +64,7 @@ export default async function Home({ params }) {
             <Link className="btn btn--dark btn--lg" href={`${base}/stories`}>{t.latest.cta}<ArrowRight /></Link>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="strip-section"><div className="container"><SubscribeStrip t={t} /></div></section>
 
