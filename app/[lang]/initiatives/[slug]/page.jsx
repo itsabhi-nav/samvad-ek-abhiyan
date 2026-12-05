@@ -66,34 +66,42 @@ export default async function InitiativeDetail({ params }) {
             <span className="tag tag--accent">{c.name[lang]}</span>
             <h1><Words text={x.title[lang]} /></h1>
             <p className="lead fade-in" style={{ "--d": "240ms" }}>{x.excerpt[lang]}</p>
+            <div className="ini-detail-links">
+              {x.body[lang]?.length > 0 && <a href="#initiative-story" className="ini-detail-link">{lang === "hi" ? "पहल के बारे में पढ़ें" : "Read about the initiative"} <span aria-hidden="true">↓</span></a>}
+              {x.gallery?.length > 0 && <a href="#initiative-gallery" className="ini-detail-link">{lang === "hi" ? "तस्वीरें देखें" : "View photos"} <span aria-hidden="true">↓</span></a>}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section light article-wrap">
+      <section className="section light article-wrap ini-story" id="initiative-story">
         <div className="container article-layout">
           <aside className="article-side">
             <ShareBar title={x.title[lang]} t={t} />
           </aside>
-          <div className="article-body">
-            {x.body[lang].map((para, i) => <p key={i} className={i === 0 ? "dropcap" : undefined}>{para}</p>)}
+          <div className="article-body ini-story-body">
+            {x.body[lang]?.length > 0 && <div className="ini-story-intro">
+              <span className="ini-story-label">{lang === "hi" ? "इस पहल के बारे में" : "About this initiative"}</span>
+              <p>{x.body[lang][0]}</p>
+            </div>}
+            {x.gallery?.length > 0 && (
+              <section className="ini-gallery" id="initiative-gallery" aria-labelledby="initiative-gallery-title">
+                <div className="ini-gallery-heading"><div><span className="ini-story-label">{lang === "hi" ? "तस्वीरों में" : "In pictures"}</span><h2 id="initiative-gallery-title">{p.galleryTitle}</h2></div><span className="ini-gallery-count">{String(x.gallery.length).padStart(2, "0")}</span></div>
+                <div className="ini-gallery-grid">
+                  {x.gallery.map((item, i) => (
+                    <figure key={`${item.src}-${i}`}>
+                      <img src={item.src} alt={item.caption?.[lang] || ""} loading="lazy" />
+                      {item.caption?.[lang] && <figcaption>{item.caption[lang]}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
+            {x.body[lang].length > 1 && <div className="ini-story-copy">{x.body[lang].slice(1).map((para, i) => <p key={i}>{para}</p>)}</div>}
             {document && (
               <p><a className="btn btn--primary" href={document.href} target="_blank" rel="noopener noreferrer">
                 {document.label || (lang === "hi" ? "पीडीएफ देखें" : "View PDF")} <ArrowUpRight />
               </a></p>
-            )}
-            {x.gallery?.length > 0 && (
-              <div className="ini-gallery">
-                <span className="label">{p.galleryTitle}</span>
-                <div className="ini-gallery-grid">
-                  {x.gallery.map((item) => (
-                    <figure key={item.src}>
-                      <img src={item.src} alt={item.caption[lang]} loading="lazy" />
-                      <figcaption>{item.caption[lang]}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </div>
             )}
             <div className="article-end-actions">
               <SubscribeStrip t={t} className="strip--article" />
