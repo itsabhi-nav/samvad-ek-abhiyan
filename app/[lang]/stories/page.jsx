@@ -1,4 +1,4 @@
-import { getContent } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { getStories, getStoryCategories } from "@/lib/store";
 import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
@@ -10,13 +10,13 @@ import AdStrip from "@/components/AdStrip";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   return pageMetadata({ lang, title: t.storiesPage.title, description: t.storiesPage.sub, path: "/stories", image: "/images/stock/voters.jpg" });
 }
 
 export default async function Stories({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const list = await getStories();
   const categories = await getStoryCategories();
   const storiesLabel = t.nav.find((n) => n.href === "/stories")?.label ?? "Stories";

@@ -1,4 +1,4 @@
-import { getContent } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
@@ -7,13 +7,13 @@ import credits from "@/public/images/stock/credits.json";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   return pageMetadata({ lang, title: t.ui2.photoCredits, description: t.ui2.photoCredits, path: "/credits", noindex: false });
 }
 
 export default async function Credits({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const structuredData = [
     webPageSchema({ lang, name: t.ui2.photoCredits, path: "/credits" }),
     breadcrumbSchema([

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContent } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { getStory, getStories, getStoryCategories, resolveAuthor } from "@/lib/store";
 import { formatDate } from "@/lib/stories";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
   const s = await getStory(slug);
   if (!s) return {};
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const author = await resolveAuthor(t, s.authorId, lang);
   const categories = await getStoryCategories();
   const cat = categories.find((c) => c.id === s.category);
@@ -42,7 +42,7 @@ export default async function Story({ params }) {
   const { lang, slug } = await params;
   const s = await getStory(slug);
   if (!s) notFound();
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const categories = await getStoryCategories();
   const cat = categories.find((c) => c.id === s.category) || { id: s.category, name: { hi: s.category, en: s.category } };
   const author = await resolveAuthor(t, s.authorId, lang);

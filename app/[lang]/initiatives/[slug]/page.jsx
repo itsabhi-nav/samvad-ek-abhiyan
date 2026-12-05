@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContent, site } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { getInitiative, getInitiativeCategories, getInitiatives } from "@/lib/store";
 import { breadcrumbSchema, creativeWorkSchema } from "@/lib/schema";
@@ -33,7 +33,7 @@ export default async function InitiativeDetail({ params }) {
   const x = await getInitiative(slug);
   if (!x) notFound();
 
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const p = t.initiativesPage;
   const f = p.enquire;
   const categories = await getInitiativeCategories();
@@ -75,7 +75,7 @@ export default async function InitiativeDetail({ params }) {
           </aside>
           <div className="article-body">
             {x.body[lang].map((para, i) => <p key={i} className={i === 0 ? "dropcap" : undefined}>{para}</p>)}
-            {x.gallery && (
+            {x.gallery?.length > 0 && (
               <div className="ini-gallery">
                 <span className="label">{p.galleryTitle}</span>
                 <div className="ini-gallery-grid">
@@ -106,7 +106,7 @@ export default async function InitiativeDetail({ params }) {
             </div>
             <a
               className="btn btn--primary btn--lg"
-              href={`https://wa.me/${site.phoneRaw}?text=${encodeURIComponent(`${lang === "hi" ? "नमस्ते" : "Hello"} — ${x.title[lang]}`)}`}
+              href={`https://wa.me/${t.site.phoneRaw}?text=${encodeURIComponent(`${lang === "hi" ? "नमस्ते" : "Hello"} — ${x.title[lang]}`)}`}
               target="_blank"
               rel="noopener noreferrer"
             >

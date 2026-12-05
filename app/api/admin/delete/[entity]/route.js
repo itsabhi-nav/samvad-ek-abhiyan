@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { getEntity } from "@/lib/admin-entities";
+import { DELETE_BLOCKED, getEntity } from "@/lib/admin-entities";
 import { requireAdminApi, verifyCsrf } from "@/lib/auth";
 import { qFirst, qRun } from "@/lib/db";
 import { getMEDIA } from "@/lib/cf";
 import { logAudit } from "@/lib/audit";
+import { cleanupMediaUrls, mediaUrlsFromRow } from "@/lib/media-cleanup";
 
 export const dynamic = "force-dynamic";
-
-const DELETE_ALLOWED = new Set(["media", "subscribers", "enquiries"]);
 
 function wantsJson(req) {
   return (req.headers.get("accept") || "").includes("application/json");
@@ -30,7 +29,7 @@ export async function POST(req, { params }) {
 
   const cfg = getEntity(entity);
   if (!cfg) return fail(req, entity, "notfound", 404);
-  if (cfg.readOnly && !DELETE_ALLOWED.has(entity)) return fail(req, entity, "readonly", 403);
+  if (DELETE_BLOCKED.has(entity)) return fail(req, entity, "readonly", 403);
 
   const form = await req.formData().catch(() => null);
   if (!form) return fail(req, entity, "validation", 400);
@@ -39,10 +38,19 @@ export async function POST(req, { params }) {
   const id = String(form.get("_id") || "").trim();
   if (!id) return fail(req, entity, "validation", 400);
 
+  let row = null;
+  try {
+    row = await qFirst(`SELECT * FROM ${cfg.table} WHERE ${cfg.pk} = ?`, [id]);
+  } catch (e) {
+    const message = String(e?.message || e);
+    if (message.includes("D1_NOT_CONFIGURED")) return fail(req, entity, "db", 503);
+    return fail(req, entity, "db", 500);
+  }
+  if (!row) return fail(req, entity, "notfound", 404);
+
   try {
     if (entity === "media") {
-      const row = await qFirst("SELECT r2_key FROM media WHERE id = ?", [id]);
-      if (row?.r2_key) {
+      if (row.r2_key) {
         const bucket = await getMEDIA();
         if (bucket) {
           try {
@@ -55,6 +63,11 @@ export async function POST(req, { params }) {
     }
 
     await qRun(`DELETE FROM ${cfg.table} WHERE ${cfg.pk} = ?`, [id]);
+
+    // Content delete: also remove its uploaded photos/PDFs when unused.
+    if (entity !== "media" && !cfg.readOnly) {
+      await cleanupMediaUrls(mediaUrlsFromRow(cfg, row));
+    }
   } catch (e) {
     const message = String(e?.message || e);
     if (message.includes("D1_NOT_CONFIGURED")) return fail(req, entity, "db", 503);

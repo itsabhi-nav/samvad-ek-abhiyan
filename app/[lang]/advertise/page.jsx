@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getContent, site } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
@@ -10,7 +10,7 @@ import { ArrowUpRight, WhatsAppIcon } from "@/components/Icons";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   return pageMetadata({
     lang,
     title: t.advertise.metaTitle,
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }) {
 
 export default async function Advertise({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const a = t.advertise;
   const base = `/${lang}`;
   const structuredData = [
@@ -34,7 +34,7 @@ export default async function Advertise({ params }) {
     ]),
   ];
   const latest = t.issues[0];
-  const wa = `https://wa.me/${site.phoneRaw}?text=${encodeURIComponent(a.waMessage)}`;
+  const wa = `https://wa.me/${t.site.phoneRaw}?text=${encodeURIComponent(a.waMessage)}`;
 
   return (
     <>
@@ -91,7 +91,7 @@ export default async function Advertise({ params }) {
             <p>{a.placementSub}</p>
           </Reveal>
 
-          <AdPlacementPicker content={a} phone={site.phoneRaw} />
+          <AdPlacementPicker content={a} phone={t.site.phoneRaw} />
           <aside className="ad-planning" aria-label={a.planningTitle}>
             <div className="ad-planning-main">
               <h3>{a.planningTitle}</h3>
@@ -160,8 +160,8 @@ export default async function Advertise({ params }) {
               <a className="btn btn--primary btn--lg" href={wa} target="_blank" rel="noopener">
                 <WhatsAppIcon />{a.ctaButton}
               </a>
-              <a className="ad-call" href={`tel:+${site.phoneRaw}`}>
-                {a.ctaCallLabel} <span className="num">{site.phone}</span>
+              <a className="ad-call" href={`tel:+${t.site.phoneRaw}`}>
+                {a.ctaCallLabel} <span className="num">{t.site.phone}</span>
               </a>
               <p className="ad-enquire-note">{a.ctaNote}</p>
             </Reveal>

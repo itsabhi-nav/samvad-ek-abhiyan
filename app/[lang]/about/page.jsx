@@ -1,4 +1,4 @@
-import { getContent } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
@@ -29,13 +29,13 @@ const journeyImages = {
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   return pageMetadata({ lang, title: t.about.title, description: t.about.sub, path: "/about", image: "/images/stock/parliament.jpg", imageAlt: t.about.title });
 }
 
 export default async function About({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const a = t.about;
   const arrowLabels = { prev: a.scrollPrev, next: a.scrollNext };
   const base = `/${lang}`;

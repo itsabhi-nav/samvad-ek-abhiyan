@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Geist, Fraunces, Noto_Serif_Devanagari, Noto_Sans_Devanagari } from "next/font/google";
 import "../../styles/globals.css";
-import { LANGS, getContent } from "@/lib/content";
+import { LANGS } from "@/lib/content";
 import { getSiteContent, getStories, getStoryCategories } from "@/lib/store";
 import { getSiteUrl, pageMetadata } from "@/lib/seo";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
@@ -22,10 +22,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const title = t.meta.title;
   const metadata = pageMetadata({
     lang,
+    title,
+    description: t.meta.description,
     imageAlt: lang === "hi" ? "संवाद – एक अभियान" : "Samvad – Ek Abhiyaan",
   });
   return {

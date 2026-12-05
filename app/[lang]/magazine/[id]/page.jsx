@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { issueMeta, issuePreviews } from "@/lib/content";
-import { getSiteContent, getIssues, issueMetaFor } from "@/lib/store";
+import { getSiteContent, getIssues, getIssueMeta, getIssuePreviews, issueMetaFor } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, issueSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
@@ -24,6 +23,7 @@ export default async function Issue({ params }) {
   if (idx < 0) notFound();
   const is = t.issues[idx];
   const newer = t.issues[idx - 1], older = t.issues[idx + 1];
+  const [issueMeta, issuePreviews] = await Promise.all([getIssueMeta(), getIssuePreviews()]);
   const q = (issueMeta[is.id] || issueMetaFor(is)).q;
   const facts = [
     { l: `${t.ui.volume} / ${t.ui.issue}`, v: `${is.volume} / ${is.number}` },

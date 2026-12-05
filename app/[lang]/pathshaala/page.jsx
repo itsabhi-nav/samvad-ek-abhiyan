@@ -1,4 +1,4 @@
-import { getContent } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { getPathshaalaCategories, getPathshaalaVideos } from "@/lib/store";
 import { breadcrumbSchema, collectionPageSchema, videoObjectSchema } from "@/lib/schema";
@@ -10,7 +10,7 @@ import CtaBand from "@/components/CtaBand";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   return pageMetadata({
     lang,
     title: t.pathshaalaPage.metaTitle,
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
 
 export default async function PathShaala({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const p = t.pathshaalaPage;
   const categories = await getPathshaalaCategories();
   const videos = await getPathshaalaVideos();

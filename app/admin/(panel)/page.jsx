@@ -139,20 +139,17 @@ export default async function Dashboard() {
       <div className="admin-card">
         <h2>Quick links</h2>
         <div className="admin-actions">
-          <Link className="admin-btn" href="/api/admin/health" target="_blank">
-            Health check
-          </Link>
           <Link className="admin-btn" href="/admin/subscribers">
             Subscribers
           </Link>
           <Link className="admin-btn" href="/admin/enquiries">
             Enquiries
           </Link>
-          <Link className="admin-btn" href="/admin/settings">
-            Site settings
+          <Link className="admin-btn" href="/admin/site">
+            Site details
           </Link>
           <Link className="admin-btn" href="/admin/audit">
-            Audit log
+            Activity log
           </Link>
         </div>
       </div>

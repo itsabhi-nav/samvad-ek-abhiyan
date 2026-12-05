@@ -3,28 +3,31 @@ import { notFound } from "next/navigation";
 import { requirePageAdmin } from "@/lib/admin-guard";
 import { getEntity } from "@/lib/admin-entities";
 import { dbReady, qAll, qFirst } from "@/lib/db";
+import {
+  DeleteButton,
+  FactsField,
+  GalleryField,
+  MediaField,
+  ProfileField,
+} from "@/components/admin/AdminFields";
+import {
+  LimitedBilingual,
+  LimitedInput,
+  LimitedTextarea,
+} from "@/components/admin/LimitedFields";
 
 export const dynamic = "force-dynamic";
 
 const ERROR_MESSAGES = {
-  validation: "Save failed. Check required fields, slug, numbers and JSON.",
-  duplicate: "That slug or ID already exists.",
-  db: "Database error. Check the D1 binding and schema.",
-  readonly: "This entity is read-only.",
+  validation: "Please check the required fields and try again.",
+  duplicate: "A similar item already exists. Change the title a little and save again.",
+  db: "The database could not save this. Please try again.",
+  readonly: "This section is read-only.",
   csrf: "Security check failed. Reload the page and try again.",
-  notfound: "Record not found.",
-  r2: "R2 is not configured, so uploads are disabled.",
-  upload: "Upload failed. Check file type and size.",
+  notfound: "This item no longer exists.",
+  r2: "File storage is not ready, so uploads are disabled.",
+  upload: "The file could not be uploaded. Check the type and size.",
 };
-
-function prettyJson(value) {
-  if (value == null || value === "") return "";
-  try {
-    return JSON.stringify(JSON.parse(value), null, 2);
-  } catch {
-    return String(value);
-  }
-}
 
 function bilingual(value) {
   if (!value) return { hi: "", en: "" };
@@ -45,30 +48,78 @@ function optionLabel(raw, fallback) {
   }
 }
 
-function Field({ field: f, value, options, isNew, row }) {
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function Field({ field: f, value, options, isNew, row, csrf }) {
   const label = (
     <>
       {f.label || f.name}
-      {f.required ? " *" : ""}
+      {f.required ? <span className="admin-required">required</span> : null}
     </>
   );
 
-  if (f.createOnly && !isNew) {
+  if (f.type === "image") {
     return (
-      <label>
-        {label}
-        <input className="admin-readonly" value={row?.[f.name] ?? ""} readOnly disabled />
-        <span className="admin-help">ID cannot be changed after creation.</span>
-      </label>
+      <div className="admin-field">
+        <span className="admin-field__label">{label}</span>
+        <MediaField name={f.name} initialValue={value || ""} csrf={csrf} accept="image/*" />
+        <span className="admin-help admin-help--limit">Max 10 MB *</span>
+        {f.help ? <span className="admin-help">{f.help}</span> : null}
+      </div>
+    );
+  }
+
+  if (f.type === "file") {
+    return (
+      <div className="admin-field">
+        <span className="admin-field__label">{label}</span>
+        <MediaField name={f.name} initialValue={value || ""} csrf={csrf} accept="application/pdf" />
+        <span className="admin-help admin-help--limit">Max 25 MB *</span>
+        {f.help ? <span className="admin-help">{f.help}</span> : null}
+      </div>
+    );
+  }
+
+  if (f.type === "facts") {
+    return (
+      <div className="admin-field">
+        <span className="admin-field__label">{label}</span>
+        <FactsField name={f.name} initialValue={value || ""} />
+        {f.help ? <span className="admin-help">{f.help}</span> : null}
+      </div>
+    );
+  }
+
+  if (f.type === "gallery") {
+    return (
+      <div className="admin-field">
+        <span className="admin-field__label">{label}</span>
+        <GalleryField name={f.name} initialValue={value || ""} csrf={csrf} />
+        {f.help ? <span className="admin-help">{f.help}</span> : null}
+      </div>
+    );
+  }
+
+  if (f.type === "profile") {
+    return (
+      <div className="admin-field">
+        <span className="admin-field__label">{label}</span>
+        <ProfileField name={f.name} initialValue={value || ""} />
+        {f.help ? <span className="admin-help">{f.help}</span> : null}
+      </div>
     );
   }
 
   if (f.type === "checkbox") {
     return (
-      <label style={{ gridTemplateColumns: "auto 1fr", alignItems: "center" }}>
+      <label className="admin-check">
         <input type="checkbox" name={f.name} defaultChecked={!!value} />
-        {label}
-        {f.help ? <span className="admin-help">{f.help}</span> : null}
+        <span>
+          {label}
+          {f.help ? <span className="admin-help">{f.help}</span> : null}
+        </span>
       </label>
     );
   }
@@ -97,41 +148,43 @@ function Field({ field: f, value, options, isNew, row }) {
 
   if (f.type === "bilingual-text" || f.type === "bilingual-textarea" || f.type === "bilingual-paras") {
     const obj = typeof value === "object" && value ? value : { hi: "", en: "" };
-    const isTextarea = f.type !== "bilingual-text";
+    const multiline = f.type !== "bilingual-text";
     return (
-      <div style={{ display: "grid", gap: 6 }}>
-        <span style={{ fontWeight: 600, fontSize: 14 }}>{label}</span>
-        <div className="admin-row">
-          <label>
-            Hindi
-            {isTextarea ? (
-              <textarea name={`${f.name}.hi`} defaultValue={obj.hi ?? ""} />
-            ) : (
-              <input name={`${f.name}.hi`} defaultValue={obj.hi ?? ""} />
-            )}
-          </label>
-          <label>
-            English
-            {isTextarea ? (
-              <textarea name={`${f.name}.en`} defaultValue={obj.en ?? ""} />
-            ) : (
-              <input name={`${f.name}.en`} defaultValue={obj.en ?? ""} />
-            )}
-          </label>
-        </div>
+      <div className="admin-field">
+        <span className="admin-field__label">{label}</span>
+        <LimitedBilingual
+          name={f.name}
+          values={obj}
+          max={f.max || (f.type === "bilingual-text" ? 300 : f.type === "bilingual-paras" ? 100000 : 800)}
+          multiline={multiline}
+          required={!!f.required}
+          placeholderHi={f.type === "bilingual-paras" ? "Leave a blank line between paragraphs" : undefined}
+          placeholderEn={f.type === "bilingual-paras" ? "Leave a blank line between paragraphs" : undefined}
+        />
         {f.help ? <span className="admin-help">{f.help}</span> : null}
       </div>
     );
   }
 
-  if (f.type === "textarea" || f.type === "json") {
+  if (f.type === "textarea") {
     return (
       <label>
         {label}
-        <textarea
-          className={f.type === "json" ? "admin-json" : undefined}
+        <LimitedTextarea name={f.name} defaultValue={value ?? ""} max={f.max || 20000} />
+        {f.help ? <span className="admin-help">{f.help}</span> : null}
+      </label>
+    );
+  }
+
+  if (f.type === "number" || f.type === "date") {
+    return (
+      <label>
+        {label}
+        <input
+          type={f.type}
+          step={f.type === "number" ? "any" : undefined}
           name={f.name}
-          defaultValue={f.type === "json" ? prettyJson(value) : value ?? ""}
+          defaultValue={value ?? ""}
         />
         {f.help ? <span className="admin-help">{f.help}</span> : null}
       </label>
@@ -141,12 +194,7 @@ function Field({ field: f, value, options, isNew, row }) {
   return (
     <label>
       {label}
-      <input
-        type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
-        step={f.type === "number" ? "any" : undefined}
-        name={f.name}
-        defaultValue={value ?? ""}
-      />
+      <LimitedInput name={f.name} defaultValue={value ?? ""} max={f.max || 2000} />
       {f.help ? <span className="admin-help">{f.help}</span> : null}
     </label>
   );
@@ -159,7 +207,7 @@ export default async function EntityForm({ params, searchParams }) {
 
   if (entity === "login") notFound();
   const cfg = getEntity(entity);
-  if (!cfg || cfg.readOnly) notFound();
+  if (!cfg || cfg.hidden || cfg.readOnly) notFound();
 
   const isNew = id === "new";
   const ready = await dbReady();
@@ -168,7 +216,7 @@ export default async function EntityForm({ params, searchParams }) {
 
   if (!isNew) {
     if (!ready) {
-      loadError = "D1 is not configured, so this record cannot be loaded.";
+      loadError = "The database is not connected, so this item cannot be opened.";
     } else {
       try {
         row = await qFirst(`SELECT * FROM ${cfg.table} WHERE ${cfg.pk} = ?`, [id]);
@@ -197,19 +245,46 @@ export default async function EntityForm({ params, searchParams }) {
 
   const values = {};
   for (const f of cfg.fields || []) {
+    if (f.type === "hidden") continue;
     if (f.type.startsWith("bilingual")) {
       values[f.name] = isNew ? { hi: "", en: "" } : bilingual(row?.[f.name]);
     } else if (f.type === "checkbox") {
       values[f.name] = isNew ? !!f.default : !!row?.[f.name];
-    } else if (f.type === "json") {
-      values[f.name] = isNew ? f.default ?? "" : row?.[f.name] ?? "";
+    } else if (f.type === "facts" || f.type === "gallery" || f.type === "profile") {
+      values[f.name] = isNew ? "" : row?.[f.name] ?? "";
+    } else if (f.auto === "today") {
+      values[f.name] = isNew ? today() : row?.[f.name] ?? "";
     } else {
       values[f.name] = isNew ? f.default ?? "" : row?.[f.name] ?? "";
     }
   }
 
+  // Issues: derive the quarter from the existing id (YYYY-qN).
+  if (entity === "issues") {
+    const m = /^(\d{4})-q([1-4])$/i.exec(String(id || ""));
+    values._quarter = m ? m[2] : "1";
+    if (isNew) values.year = new Date().getFullYear();
+  }
+  if (isNew && entity === "initiatives" && !values.year) {
+    values.year = new Date().getFullYear();
+  }
+
+  // Build friendly sections, skipping internal fields.
+  const sections = [];
+  for (const f of cfg.fields || []) {
+    if (f.type === "hidden") continue;
+    const name = f.section || "Details";
+    let section = sections.find((s) => s.name === name);
+    if (!section) {
+      section = { name, fields: [] };
+      sections.push(section);
+    }
+    section.fields.push(f);
+  }
+
   const error = typeof sp?.error === "string" ? ERROR_MESSAGES[sp.error] || "Request failed." : null;
-  const title = isNew ? `New ${cfg.label.replace(/s$/, "").toLowerCase()}` : `Edit ${cfg.label.replace(/s$/, "").toLowerCase()}`;
+  const singular = cfg.label.replace(/ies$/i, "y").replace(/s$/i, "").toLowerCase();
+  const title = isNew ? `New ${singular}` : `Edit ${singular}`;
 
   return (
     <>
@@ -230,7 +305,7 @@ export default async function EntityForm({ params, searchParams }) {
       {error ? <div className="admin-flash admin-flash--error">{error}</div> : null}
       {!ready ? (
         <div className="admin-flash admin-flash--error">
-          D1 is not configured. Enable the <code>DB</code> binding before saving.
+          The database is not connected. Enable the <code>DB</code> binding before saving.
         </div>
       ) : null}
       {loadError ? <div className="admin-flash admin-flash--error">{loadError}</div> : null}
@@ -240,15 +315,34 @@ export default async function EntityForm({ params, searchParams }) {
           <input type="hidden" name="_csrf" value={csrf} />
           <input type="hidden" name="_id" value={isNew ? "" : id} />
 
-          {(cfg.fields || []).map((f) => (
-            <Field
-              key={f.name}
-              field={f}
-              value={values[f.name]}
-              options={optionSets[f.name]}
-              isNew={isNew}
-              row={row}
-            />
+          {isNew ? (
+            <div className="admin-note">
+              The page link, display order and ID are created automatically. Just fill in the
+              information below.
+            </div>
+          ) : null}
+
+          <div className="admin-note admin-note--soft">
+            <strong>How limits work:</strong> each text box shows a live counter (used / maximum).
+            Fields marked <span className="admin-required">required</span> must be filled. A number
+            followed by <b>*</b> is the maximum file size allowed.
+          </div>
+
+          {sections.map((section) => (
+            <div className="admin-section" key={section.name}>
+              <h3>{section.name}</h3>
+              {section.fields.map((f) => (
+                <Field
+                  key={f.name}
+                  field={f}
+                  value={values[f.name]}
+                  options={optionSets[f.name]}
+                  isNew={isNew}
+                  row={row}
+                  csrf={csrf}
+                />
+              ))}
+            </div>
           ))}
 
           <div className="admin-actions">
@@ -265,15 +359,12 @@ export default async function EntityForm({ params, searchParams }) {
           <form
             action={`/api/admin/delete/${entity}`}
             method="post"
-            className="admin-actions"
-            style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--line)" }}
+            className="admin-actions admin-delete"
           >
             <input type="hidden" name="_csrf" value={csrf} />
             <input type="hidden" name="_id" value={id} />
-            <button className="admin-btn admin-btn--danger" type="submit" disabled={!ready}>
-              Delete
-            </button>
-            <span className="admin-muted">This cannot be undone.</span>
+            <DeleteButton>Delete this {singular}</DeleteButton>
+            <span className="admin-muted">This cannot be undone. Uploaded photos for this item are removed too.</span>
           </form>
         ) : null}
       </div>

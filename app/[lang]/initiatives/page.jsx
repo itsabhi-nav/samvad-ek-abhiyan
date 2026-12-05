@@ -1,4 +1,4 @@
-import { getContent, site } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { getInitiativeCategories, getInitiatives } from "@/lib/store";
 import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
@@ -12,7 +12,7 @@ import { WhatsAppIcon } from "@/components/Icons";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   return pageMetadata({
     lang,
     title: t.initiativesPage.metaTitle,
@@ -25,12 +25,12 @@ export async function generateMetadata({ params }) {
 
 export default async function Initiatives({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const p = t.initiativesPage;
   const f = p.enquire;
   const list = await getInitiatives();
   const categories = await getInitiativeCategories();
-  const wa = `https://wa.me/${site.phoneRaw}?text=${encodeURIComponent(`${f.title} — ${site.url}/initiatives`)}`;
+  const wa = `https://wa.me/${t.site.phoneRaw}?text=${encodeURIComponent(`${f.title} — ${t.site.url}/initiatives`)}`;
   const initiativesLabel = t.nav.find((n) => n.href === "/initiatives")?.label ?? "Initiatives";
   const structuredData = [
     collectionPageSchema({

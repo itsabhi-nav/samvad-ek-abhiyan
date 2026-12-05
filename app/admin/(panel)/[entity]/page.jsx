@@ -1,20 +1,28 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePageAdmin } from "@/lib/admin-guard";
-import { displayCell, fieldByName, getEntity } from "@/lib/admin-entities";
+import {
+  DELETE_BLOCKED,
+  displayCell,
+  fieldByName,
+  formatBytes,
+  getEntity,
+  statusText,
+} from "@/lib/admin-entities";
 import { dbReady, qAll, qFirst } from "@/lib/db";
+import { DeleteButton } from "@/components/admin/AdminFields";
 
 export const dynamic = "force-dynamic";
 
 const ERROR_MESSAGES = {
-  validation: "Save failed. Check required fields, slug, numbers and JSON.",
-  duplicate: "That slug or ID already exists.",
-  db: "Database error. Check the D1 binding and schema.",
-  readonly: "This entity is read-only.",
+  validation: "Please check the required fields and try again.",
+  duplicate: "A similar item already exists. Change the title a little and save again.",
+  db: "The database could not complete this. Please try again.",
+  readonly: "This section is read-only.",
   csrf: "Security check failed. Reload the page and try again.",
-  notfound: "Record not found.",
-  r2: "R2 is not configured, so uploads are disabled.",
-  upload: "Upload failed. Check file type and size.",
+  notfound: "This item no longer exists.",
+  r2: "File storage is not ready, so uploads are disabled.",
+  upload: "The file could not be uploaded. Check the type and size.",
 };
 
 function labelFor(cfg, column) {
@@ -27,24 +35,41 @@ function safeHref(value) {
   return "#";
 }
 
+function formatWhen(value) {
+  if (!value) return "—";
+  const d = new Date(String(value).replace(" ", "T") + "Z");
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 function Cell({ cfg, row, column }) {
-  if (column === "url" && row.url) {
-    return (
-      <a href={safeHref(row.url)} target="_blank" rel="noopener noreferrer">
-        {String(row.url).slice(0, 48)}
-      </a>
-    );
+  if (["image", "photo", "cover"].includes(column)) {
+    if (!row[column]) return <span className="admin-muted">—</span>;
+    return <img className="admin-thumb" src={safeHref(row[column])} alt="" loading="lazy" />;
   }
-  if (column === "filename" && row.kind === "image" && row.url) {
+  if (column === "filename") {
     return (
       <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <img className="admin-thumb" src={safeHref(row.url)} alt="" />
+        {row.kind === "image" && row.url ? <img className="admin-thumb" src={safeHref(row.url)} alt="" /> : null}
         <span>{row.filename || "—"}</span>
       </span>
     );
   }
+  if (column === "kind") {
+    return row.kind === "pdf" ? "PDF" : row.kind === "image" ? "Photo" : row.kind || "—";
+  }
+  if (column === "bytes") {
+    return formatBytes(row.bytes);
+  }
   if (column === "status") {
-    return <span className={`admin-badge admin-badge--${row.status === "published" ? "ok" : "draft"}`}>{row.status || "—"}</span>;
+    const value = row.status || "draft";
+    return <span className={`admin-badge admin-badge--${value === "published" ? "ok" : "draft"}`}>{statusText(value)}</span>;
   }
   if (column === "read") {
     return (
@@ -53,9 +78,19 @@ function Cell({ cfg, row, column }) {
       </span>
     );
   }
-  if (column === "diff") {
-    const text = row.diff ? String(row.diff) : "—";
-    return <span title={text}>{text.length > 70 ? `${text.slice(0, 70)}…` : text}</span>;
+  if (column === "created_at") {
+    return formatWhen(row.created_at);
+  }
+  if (column === "action") {
+    return <span className="admin-badge">{row.action || "—"}</span>;
+  }
+  if (column === "message") {
+    const text = String(row.message || "");
+    return <span title={text}>{text.length > 90 ? `${text.slice(0, 90)}…` : text || "—"}</span>;
+  }
+  if (column === "type") {
+    const value = String(row.type || "");
+    return value ? value.charAt(0).toUpperCase() + value.slice(1) : "—";
   }
   return displayCell(cfg, row, column);
 }
@@ -67,7 +102,7 @@ export default async function EntityList({ params, searchParams }) {
 
   if (entity === "login") notFound();
   const cfg = getEntity(entity);
-  if (!cfg) notFound();
+  if (!cfg || cfg.hidden) notFound();
 
   const q = typeof sp?.q === "string" ? sp.q.trim() : "";
   const status = typeof sp?.status === "string" ? sp.status : "";
@@ -111,15 +146,16 @@ export default async function EntityList({ params, searchParams }) {
     : sp?.deleted
       ? "Deleted."
       : sp?.read
-        ? "Marked read."
+        ? "Marked as read."
         : null;
   const error = typeof sp?.error === "string" ? ERROR_MESSAGES[sp.error] || "Request failed." : null;
 
   const canEdit = !cfg.readOnly;
-  const canDelete = ["media", "subscribers", "enquiries"].includes(entity);
+  const canDelete = !DELETE_BLOCKED.has(entity);
   const exportType = ["subscribers", "enquiries", "audit"].includes(entity) ? entity : null;
   const statusOptions = fieldByName(cfg, "status")?.options || [];
   const totalPages = Math.max(1, Math.ceil(total / limit));
+  const singular = cfg.label.replace(/ies$/i, "y").replace(/s$/i, "").toLowerCase();
 
   function hrefWith(overrides = {}) {
     const p = new URLSearchParams();
@@ -138,14 +174,14 @@ export default async function EntityList({ params, searchParams }) {
         <div>
           <h1>{cfg.label}</h1>
           <p>
-            {total} record{total === 1 ? "" : "s"}
+            {total} item{total === 1 ? "" : "s"}
             {cfg.readOnly ? " · read-only" : ""}
           </p>
         </div>
         <div className="admin-actions">
           {canEdit ? (
             <Link className="admin-btn admin-btn--primary" href={`/admin/${entity}/new`}>
-              {entity === "settings" ? "New key" : `New ${cfg.label.replace(/s$/, "").toLowerCase()}`}
+              + New {singular}
             </Link>
           ) : null}
           {exportType ? (
@@ -160,7 +196,7 @@ export default async function EntityList({ params, searchParams }) {
       {error ? <div className="admin-flash admin-flash--error">{error}</div> : null}
       {!ready ? (
         <div className="admin-flash admin-flash--error">
-          D1 is not configured. Apply the schema and enable the <code>DB</code> binding to use the admin.
+          The database is not connected. Apply the schema and enable the <code>DB</code> binding.
         </div>
       ) : null}
       {dbError ? (
@@ -169,10 +205,10 @@ export default async function EntityList({ params, searchParams }) {
 
       {entity === "media" ? (
         <div className="admin-card">
-          <h2>Upload</h2>
+          <h2>Upload a photo or PDF</h2>
           <p className="admin-muted">
-            Images up to 10 MB, PDFs up to 25 MB. Files are stored in R2 and served through{" "}
-            <code>/api/media/…</code> (or <code>MEDIA_PUBLIC_URL</code> if configured).
+            Photo: <b>Max 10 MB *</b> · PDF: <b>Max 25 MB *</b>. You can also upload directly
+            inside a story, person or initiative form.
           </p>
           <form
             action="/api/admin/upload"
@@ -181,7 +217,7 @@ export default async function EntityList({ params, searchParams }) {
             className="admin-actions"
           >
             <input type="hidden" name="_csrf" value={csrf} />
-            <input type="file" name="file" required />
+            <input type="file" name="file" accept="image/*,application/pdf" required />
             <input className="admin-search" name="title" placeholder="Optional title" />
             <button className="admin-btn admin-btn--primary" type="submit">
               Upload
@@ -198,17 +234,17 @@ export default async function EntityList({ params, searchParams }) {
               <option value="">All statuses</option>
               {statusOptions.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {statusText(s)}
                 </option>
               ))}
             </select>
           ) : null}
           <button className="admin-btn" type="submit">
-            Filter
+            Search
           </button>
           {q || status ? (
             <Link className="admin-btn" href={`/admin/${entity}`}>
-              Reset
+              Clear
             </Link>
           ) : null}
         </form>
@@ -254,9 +290,7 @@ export default async function EntityList({ params, searchParams }) {
                             <form action={`/api/admin/delete/${entity}`} method="post">
                               <input type="hidden" name="_csrf" value={csrf} />
                               <input type="hidden" name="_id" value={id} />
-                              <button className="admin-btn admin-btn--danger" type="submit">
-                                Delete
-                              </button>
+                              <DeleteButton className="admin-btn admin-btn--danger">Delete</DeleteButton>
                             </form>
                           ) : null}
                         </div>
@@ -269,7 +303,7 @@ export default async function EntityList({ params, searchParams }) {
           </div>
         ) : (
           <p className="admin-empty">
-            {ready ? "No records yet." : "Connect D1 to load records."}
+            {ready ? "Nothing here yet. Use the button above to add the first item." : "Connect the database to load items."}
           </p>
         )}
 

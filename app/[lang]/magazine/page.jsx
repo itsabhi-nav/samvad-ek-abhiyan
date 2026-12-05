@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { getContent, issueMeta, archiveYears } from "@/lib/content";
-import { getSiteContent, issueMetaFor } from "@/lib/store";
+import { getSiteContent, getArchiveYears, getIssueMeta, issueMetaFor } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
@@ -15,8 +14,9 @@ import { ArrowUpRight } from "@/components/Icons";
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const t = getContent(lang);
-  return pageMetadata({ lang, title: t.magazinePage.title, description: t.magazinePage.sub, path: "/magazine", image: t.issues[0].cover, imageAlt: t.issues[0].title });
+  const t = await getSiteContent(lang);
+  const cover = t.issues[0]?.cover;
+  return pageMetadata({ lang, title: t.magazinePage.title, description: t.magazinePage.sub, path: "/magazine", ...(cover ? { image: cover, imageAlt: t.issues[0].title } : {}) });
 }
 
 export default async function Magazine({ params }) {
@@ -35,6 +35,7 @@ export default async function Magazine({ params }) {
     );
   }
   const magazineLabel = t.nav.find((n) => n.href === "/magazine")?.label ?? m.title;
+  const [archiveYears, issueMeta] = await Promise.all([getArchiveYears(), getIssueMeta()]);
   const years = [...new Set([...t.issues.map((i) => issueMetaFor(i).year), ...archiveYears])].filter(Boolean).sort((a, b) => b - a);
   const meta = { ...issueMeta, ...Object.fromEntries(t.issues.map((i) => [i.id, issueMetaFor(i)])) };
   const structuredData = [

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContent } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { getPerson, getPeople } from "@/lib/store";
 import { breadcrumbSchema, personSchema } from "@/lib/schema";
@@ -20,7 +20,7 @@ export default async function Person({ params }) {
   const { lang, slug } = await params;
   const p = await getPerson(slug);
   if (!p) notFound();
-  const t = getContent(lang);
+  const t = await getSiteContent(lang);
   const base = `/${lang}`;
   const others = (await getPeople()).filter((x) => x.slug !== slug);
   const aboutLabel = t.nav.find((n) => n.href === "/about")?.label ?? "About";

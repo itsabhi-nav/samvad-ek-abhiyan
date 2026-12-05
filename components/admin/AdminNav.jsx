@@ -7,6 +7,7 @@ const GROUPS = [
   {
     title: "Content",
     keys: ["stories", "story_categories", "story_authors", "people", "initiatives", "initiative_categories", "issues"],
+    custom: [{ href: "/admin/pages", label: "Website text" }],
   },
   {
     title: "Pathshaala",
@@ -18,7 +19,8 @@ const GROUPS = [
   },
   {
     title: "System",
-    keys: ["settings", "audit"],
+    keys: ["audit"],
+    custom: [{ href: "/admin/site", label: "Site details" }],
   },
 ];
 
@@ -54,6 +56,15 @@ export default function AdminNav({ entities, csrf, username }) {
               </Link>
             );
           })}
+          {(group.custom || []).map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
       ))}
 

@@ -42,6 +42,7 @@ export default function PersonBody({ blocks, lang, t }) {
   }, [blocks, lang]);
   const [i, setI] = useState(0);
   const many = groups.length > 1;
+  if (!groups.length) return null;
   const cur = groups[i];
 
   return (

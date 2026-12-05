@@ -1,6 +1,5 @@
 "use client";
 import { useId, useState } from "react";
-import { site } from "@/lib/content";
 import { WhatsAppIcon, CheckIcon } from "./Icons";
 
 const PHONE = /^[+\d][\d\s-]{8,14}$/;
@@ -18,6 +17,7 @@ function Field({ id, label, error, children }) {
 
 // No backend is assumed: submitting opens a prefilled WhatsApp chat the user sends from there.
 export default function InitiativeEnquiryForm({ t, initialTopic = "question", context = "" }) {
+  const site = t.site;
   const f = t.initiativesPage.enquire;
   const uid = useId();
   const id = (k) => `ini-enquiry-${k}-${uid}`;

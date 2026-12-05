@@ -1,4 +1,4 @@
-import { getContent, site } from "@/lib/content";
+import { getSiteContent } from "@/lib/store";
 import { getStories, getInitiatives, getIssues } from "@/lib/store";
 import { getSiteUrl } from "@/lib/seo";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 // Optional convention; not a ranking mechanism.
 export async function GET() {
   const base = getSiteUrl().origin;
-  const t = getContent("en");
+  const t = await getSiteContent("en");
   const stories = await getStories();
   const initiatives = await getInitiatives();
   const issues = await getIssues("en");
@@ -43,9 +43,9 @@ export async function GET() {
     ...issues.map((i) => `- ${i.title} (${i.period}) — ${base}/en/magazine/${i.id}`),
     "",
     "## Contact",
-    `- Email: ${site.email}`,
-    `- Phone: ${site.phone}`,
-    `- Address: ${site.address.en.join(", ")}`,
+    `- Email: ${t.site.email}`,
+    `- Phone: ${t.site.phone}`,
+    `- Address: ${t.site.address.en.join(", ")}`,
     "",
     "## Notes",
     "- Editorial content and advertising are kept separate; sponsored content is labelled.",
