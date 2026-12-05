@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import { submitEnquiry } from "@/lib/api";
 import { WhatsAppIcon, CheckIcon } from "./Icons";
 
 const PHONE = /^[+\d][\d\s-]{8,14}$/;
@@ -25,6 +26,7 @@ export default function InitiativeEnquiryForm({ t, initialTopic = "question", co
   const [err, setErr] = useState({});
   const [wa, setWa] = useState("");
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value }));
 
   function buildLink() {
@@ -55,8 +57,22 @@ export default function InitiativeEnquiryForm({ t, initialTopic = "question", co
     }
     const link = buildLink();
     setWa(link);
-    setSent(true);
-    window.open(link, "_blank", "noopener,noreferrer");
+    setBusy(true);
+    submitEnquiry({
+      name: v.name,
+      phone: v.phone,
+      email: v.email,
+      message: v.message,
+      type: "initiative",
+      initiative: context,
+      source: `initiative:${v.topic}`,
+    })
+      .catch(() => ({ ok: false }))
+      .then((r) => {
+        setBusy(false);
+        if (r?.ok) setSent(true);
+        else setErr({ message: f.unavailable || f.errRequired });
+      });
   }
 
   if (sent) {
@@ -93,7 +109,9 @@ export default function InitiativeEnquiryForm({ t, initialTopic = "question", co
       <Field id={id("message")} label={f.message} error={err.message}>
         <textarea id={id("message")} rows="4" value={v.message} onChange={set("message")} />
       </Field>
-      <button className="btn btn--primary" type="submit"><WhatsAppIcon />{f.send}</button>
+      <button className="btn btn--primary" type="submit" disabled={busy}>
+        <WhatsAppIcon />{busy ? "Sending…" : f.send}
+      </button>
       <span className="hint">{f.privacy}</span>
     </form>
   );

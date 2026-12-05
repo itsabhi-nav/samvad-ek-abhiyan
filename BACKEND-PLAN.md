@@ -1759,6 +1759,7 @@ Update this table after every milestone. Keep commits short.
 | M8.5 Friendly admin UX | ✅ done (local) | — | auto slug/ID/order/read-time, real uploads, no JSON/URL/ID fields, facts/gallery/profile editors, site details page, delete removes unused R2 files |
 | M8.6 Frontend data parity + limits | ✅ done (local) | — | website-text editor (`/admin/pages`) for all `content.hi/en`, archive/issue settings and content images/PDFs; field limits enforced on save; live counters; `*` file-size labels; site details + schema now read D1 |
 | M8.7 Merge authors into People | ✅ done (local) | — | one team list; stories point at `people.id`; old `story_authors` hidden; migration `0003_merge_story_authors.sql` |
+| M8.8 One enquiry inbox + email | ✅ done (local) | — | every form posts to `/api/contact` -> `enquiries`; owner email via Cloudflare `EMAIL` binding or Resend (`ENQUIRY_EMAIL_TO/FROM`); email failure never loses the enquiry |
 | M9 Deploy | ⬜ blocked | — | needs `npx wrangler login`; dry-run size 1.36 MiB gzip OK, CPU pending |
 | M10 Cutover | ⬜ blocked | — | owner approval + DNS |
 

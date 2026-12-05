@@ -47,7 +47,9 @@ export default function SubscribeForm({ t, mode = "subscribe", initialEmail = ""
     setErr(e);
     if (Object.keys(e).length) { document.getElementById(`${id}-${Object.keys(e)[0]}`)?.focus(); return; }
     setState("sending");
-    const r = await (isSub ? submitSubscriber({ ...v, source, lang: t.lang }) : submitEnquiry(v));
+    const r = await (isSub
+      ? submitSubscriber({ ...v, source, lang: t.lang })
+      : submitEnquiry({ ...v, type: "contact", source, lang: t.lang }));
     if (r?.ok) {
       setState("done");
       track(isSub ? "subscribe_submit" : "contact_submit", { source, lang: t.lang });
