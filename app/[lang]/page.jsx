@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSiteContent, getStories, getStoryCategories, issueMetaFor } from "@/lib/store";
+import { getSiteContent, getStories, getStoryCategories, getSetting, issueMetaFor } from "@/lib/store";
 import Hero from "@/components/Hero";
 import Standard from "@/components/Standard";
 import SubscribeStrip from "@/components/SubscribeStrip";
@@ -19,6 +19,8 @@ export default async function Home({ params }) {
   const t = await getSiteContent(lang);
   const stories = await getStories();
   const categories = await getStoryCategories();
+  const selectedTopicIds = await getSetting("homepageTopics");
+  const homeTopics = Array.isArray(selectedTopicIds) ? categories.filter((category) => selectedTopicIds.includes(category.id)).slice(0, 6) : categories.slice(0, 6);
   const base = `/${lang}`;
   const latest = t.issues[0];
   const top = [...stories].sort((a, b) =>
@@ -85,14 +87,14 @@ export default async function Home({ params }) {
       </section>
       <AdStrip lang={lang} base={base} content={t.advertise} />
 
-      <section className="section light">
+      {homeTopics.length > 0 && <section className="section light">
         <div className="container">
           <div className="section-head">
             <Reveal><h2>{t.topics.title}</h2><p>{t.topics.sub}</p></Reveal>
           </div>
-          <TopicsBento lang={lang} t={t} categories={categories} stories={stories} />
+          <TopicsBento lang={lang} t={t} categories={homeTopics} stories={stories} />
         </div>
-      </section>
+      </section>}
 
       <Standard t={t} />
 
