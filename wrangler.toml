@@ -2,6 +2,15 @@ name = "samvad-ek-abhiyan"
 main = "worker-entry.mjs"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = true
+
+# Route both hostnames to this Worker while retaining the existing Netlify DNS
+# records as the origin for a quick rollback by removing these routes.
+routes = [
+  { pattern = "samvadabhiyaan.com/*", zone_id = "2596b5fbf1f4865117d60b12c7df7b67" },
+  { pattern = "www.samvadabhiyaan.com/*", zone_id = "2596b5fbf1f4865117d60b12c7df7b67" }
+]
 
 # Static assets (public/) + Next assets served by the Worker.
 [assets]

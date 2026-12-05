@@ -24,16 +24,16 @@ One Next.js app serves everything:
 It is deployed as **one Cloudflare Worker** using **OpenNext** (`@opennextjs/cloudflare`),
 with **Cloudflare D1** (SQLite database) and **Cloudflare R2** (images + PDFs).
 
-The production site currently still runs on **Netlify from `main`**. The Cloudflare
-backend work lives on `backend-wip`. Do **not** merge/cut over until the Cloudflare
-deploy is verified and the owner approves the DNS change.
+The owner requested the production domain cutover to Cloudflare. Worker routes have
+been enabled; DNS propagation is still in progress. Netlify remains for rollback.
+Backend work lives on `backend-wip`.
 
 ---
 
 ## 2. Current status (short)
 
 - Code is feature-complete for the admin/backend, tested locally with local D1 + R2.
-- Deployed to the Cloudflare `workers.dev` test URL; production domain still uses Netlify.
+- Deployed to Cloudflare; production-domain Worker routes are enabled, DNS propagation is in progress.
 - D1 and R2 are configured and seeded. See section 11 for verified status and remaining work.
 - Free Cloudflare plan is a hard requirement. No paid upgrade.
 - The owner is non-technical: admin UX must stay friendly (no JSON, IDs, slugs, order fields).
@@ -335,7 +335,15 @@ requests measured 0–1 ms CPU. Admin, cookies, APIs, query strings and Next.js 
 requests bypass that cache; edits may take up to 30 seconds to show to anonymous
 visitors. Uncached and cold requests have exceeded Workers Free's documented 10 ms
 budget; Cloudflare allows some rollover, so success is not proof of Free-plan
-reliability. Investigate before cutover. Netlify and DNS are unchanged.
+reliability. Continue monitoring production.
+
+At the owner's request, Hostinger nameservers were changed to
+`anton.ns.cloudflare.com` and `mariah.ns.cloudflare.com`; Worker routes for the
+apex and www hostnames are enabled on the active Cloudflare zone. Direct Cloudflare
+HTTPS checks for both hostnames, actual-domain admin login and D1 health passed.
+DNS is still propagating; some resolvers still reach Netlify, where admin is 404.
+Keep the Netlify deployment and existing proxied DNS origin records for rollback.
+Removing the two Worker routes reverts Cloudflare traffic to that Netlify origin.
 
 Forms now fail rather than report success when D1 is unavailable; uploads validate
 file signatures and clean up on failed DB inserts. PDF.js was upgraded to 4.10.38,
@@ -347,9 +355,8 @@ tested against an isolated local database. The browser automation environment
 failed to start, so visual/mobile and browser PDF interaction still need checking.
 Enquiry notification email and newsletter sending are not configured.
 
-Blocked until the owner runs `npx wrangler login`.
-
-Then:
+The steps below are historical; resources and routes have already been created.
+Do not repeat resource creation or seeding on the existing database.
 
 1. **Create resources**
 
