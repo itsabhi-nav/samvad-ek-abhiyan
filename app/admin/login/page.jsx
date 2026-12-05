@@ -22,6 +22,7 @@ export default async function Login({ searchParams }) {
 
   return (
     <main
+      className="admin-login"
       style={{
         fontFamily: "system-ui, sans-serif",
         maxWidth: 380,

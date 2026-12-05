@@ -106,7 +106,7 @@ export default async function Dashboard() {
         <h2>Recent activity</h2>
         {recent.length ? (
           <div className="admin-table-wrap">
-            <table className="admin-table">
+            <table className="admin-table admin-table--cards">
               <thead>
                 <tr>
                   <th>When</th>
@@ -119,13 +119,13 @@ export default async function Dashboard() {
               <tbody>
                 {recent.map((r, i) => (
                   <tr key={`${r.created_at}-${i}`}>
-                    <td>{r.created_at}</td>
-                    <td>{r.admin || "—"}</td>
-                    <td>
+                    <td data-label="When">{r.created_at}</td>
+                    <td data-label="Admin">{r.admin || "—"}</td>
+                    <td data-label="Action">
                       <span className="admin-badge">{r.action}</span>
                     </td>
-                    <td>{r.entity}</td>
-                    <td>{r.entity_id || "—"}</td>
+                    <td data-label="Entity">{r.entity}</td>
+                    <td data-label="ID">{r.entity_id || "—"}</td>
                   </tr>
                 ))}
               </tbody>

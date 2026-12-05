@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const GROUPS = [
   {
@@ -27,14 +28,32 @@ const GROUPS = [
 export default function AdminNav({ entities, csrf, username }) {
   const pathname = usePathname() || "/admin";
   const byKey = new Map(entities.map((e) => [e.key, e]));
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(event) { if (event.key === "Escape") setMenuOpen(false); }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   return (
     <nav className="admin-nav" aria-label="Admin">
-      <Link className="admin-nav__brand" href="/admin">
-        Samvad Admin
-        <small>Content & operations</small>
-      </Link>
+      <div className="admin-nav__top">
+        <Link className="admin-nav__brand" href="/admin" onClick={() => setMenuOpen(false)}>
+          Samvad Admin
+          <small>Content & operations</small>
+        </Link>
+        <button className="admin-nav__toggle" type="button" aria-expanded={menuOpen}
+          aria-controls="admin-navigation-links" onClick={() => setMenuOpen((open) => !open)}>
+          <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span> {menuOpen ? "Close" : "Menu"}
+        </button>
+      </div>
 
+      <div id="admin-navigation-links" className={`admin-nav__links${menuOpen ? " is-open" : ""}`} onClick={(event) => {
+        if (event.target.closest("a")) setMenuOpen(false);
+      }}>
       <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>
         Dashboard
       </Link>
@@ -79,6 +98,7 @@ export default function AdminNav({ entities, csrf, username }) {
           <input type="hidden" name="_csrf" value={csrf} />
           <button type="submit">Log out</button>
         </form>
+      </div>
       </div>
     </nav>
   );

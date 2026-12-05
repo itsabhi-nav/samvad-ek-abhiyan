@@ -260,7 +260,7 @@ export default async function EntityList({ params, searchParams }) {
 
         {rows.length ? (
           <div className="admin-table-wrap">
-            <table className="admin-table">
+            <table className="admin-table admin-table--cards">
               <thead>
                 <tr>
                   {cfg.list.map((col) => (
@@ -275,11 +275,11 @@ export default async function EntityList({ params, searchParams }) {
                   return (
                     <tr key={String(id)}>
                       {cfg.list.map((col) => (
-                        <td key={col}>
+                        <td key={col} data-label={labelFor(cfg, col)}>
                           <Cell cfg={cfg} row={row} column={col} />
                         </td>
                       ))}
-                      <td className="actions">
+                      <td className="actions" data-label="Actions">
                         <div className="admin-actions">
                           {canEdit ? (
                             <Link className="admin-btn" href={`/admin/${entity}/${encodeURIComponent(id)}`}>
