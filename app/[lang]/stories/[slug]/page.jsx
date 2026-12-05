@@ -4,6 +4,7 @@ import { getSiteContent } from "@/lib/store";
 import { pageMetadata } from "@/lib/seo";
 import { getStory, getStories, getStoryCategories, resolveAuthor } from "@/lib/store";
 import { formatDate } from "@/lib/stories";
+import { readableStoryParagraphs, storyReadMinutes } from "@/lib/story-text";
 import { articleSchema, breadcrumbSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 import StoryCard from "@/components/StoryCard";
@@ -51,7 +52,7 @@ export default async function Story({ params }) {
   const idx = all.findIndex((x) => x.slug === s.slug);
   const next = all.length > 1 ? all[(idx + 1) % all.length] : null;
   const related = all.filter((x) => x.slug !== s.slug).sort((a) => (a.category === s.category ? -1 : 1)).slice(0, 3);
-  const body = s.body[lang] || s.body.en || s.body.hi || [];
+  const body = readableStoryParagraphs(s.body[lang] || s.body.en || s.body.hi || [], lang);
   const gallery = Array.isArray(s.gallery) ? s.gallery.filter((photo) => photo?.src) : [];
   const storiesLabel = t.nav.find((n) => n.href === "/stories")?.label ?? "Stories";
   const breadcrumbs = [
@@ -81,7 +82,7 @@ export default async function Story({ params }) {
             <div>
               <strong>{author.name}</strong>
               <span className="readout">{formatDate(s.date, lang)}</span>
-              <span className="readout">{s.readMins} {t.ui2.readMin}</span>
+              <span className="readout">{storyReadMinutes(s, lang)} {t.ui2.readMin}</span>
             </div>
           </div>
           {gallery.length > 0 && <a className="story-gallery-jump" href="#story-gallery">{lang === "hi" ? "तस्वीरें देखें" : "View photos"} <span aria-hidden="true">↓</span></a>}
@@ -92,8 +93,8 @@ export default async function Story({ params }) {
         <aside className="article-side"><ShareBar title={s.title[lang]} t={t} /></aside>
         <div className="article-body story-detail-body">
           {body[0] && <p className="dropcap">{body[0]}</p>}
-          {gallery.length > 0 && <StoryGallery photos={gallery} lang={lang} />}
           {s.quote?.[lang] && <blockquote>{s.quote[lang]}</blockquote>}
+          {gallery.length > 0 && <StoryGallery photos={gallery} lang={lang} />}
           {body.slice(1).map((p, i) => <p key={i}>{p}</p>)}
           <AuthorCard author={author} t={t} lang={lang} bio={author.text} />
           <div className="article-end-actions">

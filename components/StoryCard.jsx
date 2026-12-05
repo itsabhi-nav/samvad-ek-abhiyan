@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatDate, getCategory } from "@/lib/stories";
+import { storyReadMinutes } from "@/lib/story-text";
 
 // variant: "feature" (big, image-led) | "row" (thumbnail + text) | "tile" (grid card)
 export default function StoryCard({ story, lang, t, variant = "tile", priority = false, categories }) {
@@ -9,7 +10,7 @@ export default function StoryCard({ story, lang, t, variant = "tile", priority =
     <span className="story-meta">
       <span className="story-cat">{cat?.name?.[lang] ?? ""}</span>
       <span className="readout">{formatDate(story.date, lang)}</span>
-      <span className="readout">{story.readMins} {t.ui2.readMin}</span>
+      <span className="readout">{storyReadMinutes(story, lang)} {t.ui2.readMin}</span>
     </span>
   );
   return (
