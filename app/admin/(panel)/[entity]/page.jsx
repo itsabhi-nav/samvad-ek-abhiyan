@@ -220,7 +220,7 @@ export default async function EntityList({ params, searchParams }) {
           <h2>Upload a photo or PDF</h2>
           <p className="admin-muted">
             Photo: <b>Max 10 MB *</b> · PDF: <b>Max 25 MB *</b>. You can also upload directly
-            inside a story, person or initiative form. Supported PNG photos are optimized without changing their pixels when possible.
+            inside a story, person or initiative form. Photos are optimized for the web when possible.
           </p>
           <MediaUploadForm csrf={csrf} />
         </div>
