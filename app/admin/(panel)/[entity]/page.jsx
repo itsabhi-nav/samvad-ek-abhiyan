@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin-entities";
 import { dbReady, qAll, qFirst } from "@/lib/db";
 import { DeleteButton } from "@/components/admin/AdminFields";
+import MediaUploadForm from "@/components/admin/MediaUploadForm";
 
 export const dynamic = "force-dynamic";
 
@@ -219,21 +220,9 @@ export default async function EntityList({ params, searchParams }) {
           <h2>Upload a photo or PDF</h2>
           <p className="admin-muted">
             Photo: <b>Max 10 MB *</b> · PDF: <b>Max 25 MB *</b>. You can also upload directly
-            inside a story, person or initiative form.
+            inside a story, person or initiative form. Supported PNG photos are optimized without changing their pixels when possible.
           </p>
-          <form
-            action="/api/admin/upload"
-            method="post"
-            encType="multipart/form-data"
-            className="admin-actions"
-          >
-            <input type="hidden" name="_csrf" value={csrf} />
-            <input type="file" name="file" accept="image/*,application/pdf" required />
-            <input className="admin-search" name="title" placeholder="Optional title" />
-            <button className="admin-btn admin-btn--primary" type="submit">
-              Upload
-            </button>
-          </form>
+          <MediaUploadForm csrf={csrf} />
         </div>
       ) : null}
 

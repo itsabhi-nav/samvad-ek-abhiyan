@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requirePageAdmin } from "@/lib/admin-guard";
 import { dbReady, qAll } from "@/lib/db";
 import TreeEditor from "@/components/admin/TreeEditor";
+import EditorForm from "@/components/admin/EditorForm";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,7 @@ export default async function WebsiteText({ searchParams }) {
       </div>
 
       <div className="admin-card">
-        <form action="/api/admin/pages" method="post" className="admin-form">
+        <EditorForm action="/api/admin/pages" method="post" className="admin-form">
           <input type="hidden" name="_csrf" value={csrf} />
           <div className="admin-section">
             <h3>Website text — Hindi</h3>
@@ -90,11 +91,11 @@ export default async function WebsiteText({ searchParams }) {
               Save Hindi text
             </button>
           </div>
-        </form>
+        </EditorForm>
       </div>
 
       <div className="admin-card">
-        <form action="/api/admin/pages" method="post" className="admin-form">
+        <EditorForm action="/api/admin/pages" method="post" className="admin-form">
           <input type="hidden" name="_csrf" value={csrf} />
           <div className="admin-section">
             <h3>Website text — English</h3>
@@ -111,7 +112,7 @@ export default async function WebsiteText({ searchParams }) {
               Save English text
             </button>
           </div>
-        </form>
+        </EditorForm>
       </div>
 
       <div className="admin-card">
@@ -121,7 +122,7 @@ export default async function WebsiteText({ searchParams }) {
           previews. New issues are added automatically from their issue ID, so you normally do not
           need to change anything here.
         </p>
-        <form action="/api/admin/pages" method="post" className="admin-form">
+        <EditorForm action="/api/admin/pages" method="post" className="admin-form">
           <input type="hidden" name="_csrf" value={csrf} />
           <div className="admin-section">
             <h3>Archive years</h3>
@@ -152,7 +153,7 @@ export default async function WebsiteText({ searchParams }) {
               Save magazine archive
             </button>
           </div>
-        </form>
+        </EditorForm>
       </div>
     </>
   );

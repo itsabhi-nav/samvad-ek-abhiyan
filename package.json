@@ -11,6 +11,7 @@
     "hash-password": "node scripts/hash-password.mjs"
   },
   "dependencies": {
+    "@jsquash/oxipng": "2.3.0",
     "framer-motion": "^11.18.2",
     "lenis": "^1.1.20",
     "next": "^15.1.0",

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Counter } from "./LimitedFields";
+import { uploadAdminFile as uploadFile } from "@/lib/client-upload";
 
 const MAX_TEXT = 5000;
 const MAX_LONG = 20000;
@@ -170,20 +171,6 @@ function isLongText(value) {
 
 const MEDIA_KEYS = new Set(["image", "photo", "src", "cover", "pdf", "img"]);
 
-async function uploadFile(file, csrf) {
-  const fd = new FormData();
-  fd.append("_csrf", csrf);
-  fd.append("file", file);
-  const res = await fetch("/api/admin/upload", {
-    method: "POST",
-    body: fd,
-    headers: { Accept: "application/json" },
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "upload-failed");
-  return data;
-}
-
 function MediaValue({ label, value, onChange, csrf }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -212,7 +199,7 @@ function MediaValue({ label, value, onChange, csrf }) {
   return (
     <div className="admin-tree__field">
       <span>{label}</span>
-      <div className="admin-upload">
+      <div className="admin-upload" data-uploading={busy}>
         {value ? (
           <div className="admin-upload__preview">
             {isPdf ? (

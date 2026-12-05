@@ -2,24 +2,7 @@
 
 import { useState } from "react";
 import { Counter } from "./LimitedFields";
-
-async function uploadFile(file, csrf) {
-  const isPdf = file.type === "application/pdf";
-  const isImage = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"].includes(file.type);
-  if (!isPdf && !isImage) throw new Error("file-type");
-  if (file.size > (isPdf ? 25 : 10) * 1024 * 1024) throw new Error(isPdf ? "pdf-size" : "image-size");
-  const fd = new FormData();
-  fd.append("_csrf", csrf);
-  fd.append("file", file);
-  const res = await fetch("/api/admin/upload", {
-    method: "POST",
-    body: fd,
-    headers: { Accept: "application/json" },
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "upload-failed");
-  return data;
-}
+import { uploadAdminFile as uploadFile } from "@/lib/client-upload";
 
 const UPLOAD_ERRORS = {
   r2: "File storage is not ready yet.",
@@ -74,7 +57,7 @@ export function MediaField({ name, initialValue, csrf, accept = "image/*" }) {
   }
 
   return (
-    <div className="admin-upload">
+    <div className="admin-upload" data-uploading={busy}>
       <input type="hidden" name={name} value={url} />
       {url ? (
         <div className="admin-upload__preview">
@@ -217,17 +200,17 @@ export function GalleryField({ name, initialValue, csrf }) {
   }
 
   return (
-    <div className="admin-repeat">
+    <div className="admin-repeat" data-uploading={busy !== -1}>
       {rows.map((row, i) => (
         <div className="admin-repeat__row admin-repeat__row--gallery" key={i}>
           <div className="admin-gallery__photo">
             {row.src ? <img src={row.src} alt="" className="admin-upload__thumb" /> : <span className="admin-muted">No photo</span>}
             <label className={`admin-btn admin-btn--small${busy === i ? " is-busy" : ""}`}>
               {busy === i ? "Uploading…" : row.src ? "Replace" : "Upload"}
-              <input type="file" accept="image/*" onChange={(e) => onPick(i, e)} disabled={busy === i} hidden />
+              <input type="file" accept="image/*" onChange={(e) => onPick(i, e)} disabled={busy !== -1} hidden />
             </label>
             {row.src ? (
-              <button type="button" className="admin-btn admin-btn--small" onClick={() => setRow(i, { src: "" })}>
+              <button type="button" className="admin-btn admin-btn--small" disabled={busy !== -1} onClick={() => setRow(i, { src: "" })}>
                 Remove photo
               </button>
             ) : null}
@@ -245,6 +228,7 @@ export function GalleryField({ name, initialValue, csrf }) {
           <button
             type="button"
             className="admin-btn admin-btn--small"
+            disabled={busy !== -1}
             onClick={() => setRows((all) => all.filter((_, n) => n !== i))}
           >
             Remove row
@@ -252,7 +236,7 @@ export function GalleryField({ name, initialValue, csrf }) {
         </div>
       ))}
       <div>
-        <button type="button" className="admin-btn" onClick={() => setRows((all) => [...all, emptyPhoto()])}>
+        <button type="button" className="admin-btn" disabled={busy !== -1} onClick={() => setRows((all) => [...all, emptyPhoto()])}>
           + Add photo
         </button>
       </div>

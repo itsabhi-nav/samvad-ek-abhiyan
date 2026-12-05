@@ -3,6 +3,7 @@ import { requirePageAdmin } from "@/lib/admin-guard";
 import { qFirst } from "@/lib/db";
 import { SITE_IMAGES } from "@/lib/site-images";
 import { MediaField } from "@/components/admin/AdminFields";
+import EditorForm from "@/components/admin/EditorForm";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +24,9 @@ export default async function SiteImages({ searchParams }) {
     {params?.saved && <div className="admin-flash" role="status">Saved. Photos will update on the website shortly.</div>}
     {(error || params?.error) && <div className="admin-flash admin-flash--error" role="alert">Could not load or save photos. Please refresh and try again.</div>}
     <div className="admin-note">Some design photos are shared across multiple places. Replacing one here changes every place that uses that original photo. Story, category, initiative and issue photos can also be changed individually in their own editors. Removing a replacement restores the original.</div>
-    {!error && <form action="/api/admin/site-images" method="post" className="admin-form"><input type="hidden" name="_csrf" value={csrf} />
+    {!error && <EditorForm action="/api/admin/site-images" method="post" className="admin-form"><input type="hidden" name="_csrf" value={csrf} />
       {SITE_IMAGES.map((path) => <details className="admin-card" key={path}><summary>{label(path)}</summary><p className="admin-muted">Current website photo</p><MediaField name={`image:${path}`} initialValue={overrides[path] || path} csrf={csrf} /></details>)}
       <div className="admin-actions admin-form__actions"><button className="admin-btn admin-btn--primary" type="submit">Save website photos</button></div>
-    </form>}
+    </EditorForm>}
   </>;
 }
