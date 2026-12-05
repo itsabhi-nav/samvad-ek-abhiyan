@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 const GROUPS = [
   {
     title: "Content",
     keys: ["stories", "story_categories", "people", "initiatives", "initiative_categories", "issues"],
-    custom: [{ href: "/admin/home-stories", label: "Homepage stories" }, { href: "/admin/pages", label: "Website text" }],
+    custom: [{ href: "/admin/home-stories", label: "Homepage stories", after: "stories" }, { href: "/admin/pages", label: "Website text" }],
   },
   {
     title: "Pathshaala",
@@ -77,16 +77,19 @@ export default function AdminNav({ entities, csrf, username }) {
             if (!item) return null;
             const href = `/admin/${key}`;
             return (
-              <Link
-                key={key}
-                href={href}
-                aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
+              <Fragment key={key}>
+                <Link href={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}>
+                  {item.label}
+                </Link>
+                {(group.custom || []).filter((custom) => custom.after === key).map((custom) => (
+                  <Link key={custom.href} href={custom.href} aria-current={pathname === custom.href ? "page" : undefined}>
+                    {custom.label}
+                  </Link>
+                ))}
+              </Fragment>
             );
           })}
-          {(group.custom || []).map((item) => (
+          {(group.custom || []).filter((item) => !item.after).map((item) => (
             <Link
               key={item.href}
               href={item.href}
