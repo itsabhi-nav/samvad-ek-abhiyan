@@ -21,7 +21,7 @@ export default async function Dashboard() {
         (SELECT COUNT(*) FROM newsletter_contacts WHERE synced=0) AS contacts_waiting,
         (SELECT COUNT(*) FROM newsletter_jobs WHERE audience_segment IS NULL AND status IN ('pending','processing','draft')) AS pending,
         (SELECT COUNT(*) FROM newsletter_jobs WHERE audience_segment IS NULL AND status='needs_review') AS needs_review`);
-      recent=await qAll("SELECT id,entity,title,status,created_at FROM newsletter_jobs WHERE audience_segment IS NULL ORDER BY id DESC LIMIT 4");
+      recent=await qAll("SELECT id,entity,title,status,created_at FROM newsletter_jobs WHERE audience_segment IS NULL AND status != 'cancelled' ORDER BY id DESC LIMIT 4");
     } catch { error=true; }
   } else error=true;
   return <>

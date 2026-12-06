@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const events={sent:"Sent",delivered:"Delivered",bounced:"Bounced",suppressed:"Suppressed"};
 const labels={stories:"Story",initiatives:"Initiative",issues:"Magazine",pathshaala_videos:"PathShaala"};
 function title(value) { try { const item=JSON.parse(value); return item.hi || item.en || "Untitled"; } catch { return value || "Untitled"; } }
-function state(value) { return ({ pending:"Waiting for subscriber sync and schedule",draft:"Waiting",processing:"Sending to Resend",sent:"Submitted to Resend",needs_review:"Needs attention" })[value] || value; }
+function state(value) { return ({ pending:"Waiting for subscriber sync and schedule",draft:"Waiting",processing:"Sending to Resend",sent:"Submitted to Resend",needs_review:"Needs attention",cancelled:"Cancelled — content no longer available" })[value] || value; }
 
 export default async function NewsletterDetail({params,searchParams}) {
   await requirePageAdmin();
@@ -42,6 +42,6 @@ export default async function NewsletterDetail({params,searchParams}) {
     {job.status==="needs_review" ? <p className="admin-muted">Sending could not be confirmed. Check Resend before sending this item again to avoid duplicate emails.</p> : null}
     {job.status==="sent" ? <p className="admin-muted">Submitted means Resend accepted the broadcast. Delivered means a recipient’s mail server accepted it; it may still appear in Spam.</p> : null}</div>
     <div className="admin-card"><h2>Recipients</h2><div className="newsletter-tabs">{Object.entries(events).map(([key,label])=><Link key={key} href={`/admin/newsletter/${id}?type=${key}`} aria-current={type===key?"page":undefined}>{label}</Link>)}</div>
-    {!job.broadcast_id ? <p className="admin-empty">Recipient details will appear after the broadcast reaches Resend.</p> : providerError ? <p className="admin-empty">Could not load recipient details from Resend. Please try again.</p> : rows.length ? <><p className="admin-muted">{events[type]} recipients</p><div className="newsletter-recipients">{rows.map((row,index)=><div key={row.id || index}>{row.email}</div>)}</div>{next ? <div className="admin-actions" style={{marginTop:16}}><Link className="admin-btn" href={`/admin/newsletter/${id}?type=${type}&after=${encodeURIComponent(next)}`}>More recipients →</Link></div> : null}</> : <p className="admin-empty">No {events[type].toLowerCase()} recipients reported yet.</p>}</div>
+    {!job.broadcast_id ? <p className="admin-empty">{job.status === "cancelled" ? "No email was sent for this cancelled newsletter." : "Recipient details will appear after the broadcast reaches Resend."}</p> : providerError ? <p className="admin-empty">Could not load recipient details from Resend. Please try again.</p> : rows.length ? <><p className="admin-muted">{events[type]} recipients</p><div className="newsletter-recipients">{rows.map((row,index)=><div key={row.id || index}>{row.email}</div>)}</div>{next ? <div className="admin-actions" style={{marginTop:16}}><Link className="admin-btn" href={`/admin/newsletter/${id}?type=${type}&after=${encodeURIComponent(next)}`}>More recipients →</Link></div> : null}</> : <p className="admin-empty">No {events[type].toLowerCase()} recipients reported yet.</p>}</div>
   </>;
 }

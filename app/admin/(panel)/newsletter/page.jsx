@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const types = { stories: "Story", initiatives: "Initiative", issues: "Magazine", pathshaala_videos: "PathShaala" };
 function title(value) { try { const item=JSON.parse(value); return item.hi || item.en || "Untitled"; } catch { return value || "Untitled"; } }
 function when(value) { const date=new Date(String(value).replace(" ","T")+"Z"); return Number.isNaN(date.getTime()) ? value : date.toLocaleString("en-IN", { timeZone:"Asia/Kolkata", dateStyle:"medium", timeStyle:"short" }); }
-function status(value) { return ({ pending:"Waiting", draft:"Waiting", processing:"Sending", sent:"Submitted to Resend", needs_review:"Needs attention" })[value] || "Waiting"; }
+function status(value) { return ({ pending:"Waiting", draft:"Waiting", processing:"Sending", sent:"Submitted to Resend", needs_review:"Needs attention", cancelled:"Cancelled" })[value] || "Waiting"; }
 
 export default async function NewsletterHistory({searchParams}) {
   await requirePageAdmin();
