@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { processNewsletter } from '../lib/newsletter-worker.mjs';
+
+function fakeDb({ enabled = true, contact = null, job = null } = {}) {
+  const writes = [];
+  return { writes, prepare(sql) { return { args: [], bind(...args) { this.args = args; return this; }, async first() { if (sql.includes('site_settings')) return { value: enabled ? 'true' : 'false' }; if (sql.includes('newsletter_jobs')) return job; }, async all() { return { results: contact ? [contact] : [] }; }, async run() { writes.push({ sql, args: this.args }); return { meta: { changes: 1 } }; } }; } };
+}
+const env = { RESEND_API_KEY: 'test', RESEND_SEGMENT_ID: 'segment', NEWSLETTER_FROM: 'Samvad <newsletter@example.com>' };
+let calls = [];
+globalThis.fetch = async (url, init) => { calls.push({url,init}); if (url.includes('/contacts/')) return new Response(JSON.stringify({id:'existing',unsubscribed:true}), {status:200}); if (url.endsWith('/broadcasts')) return new Response(JSON.stringify({id:'broadcast'}), {status:200}); return new Response('{}',{status:200}); };
+let db = fakeDb({enabled:false}); await processNewsletter({...env,DB:db}); assert.equal(calls.length, 0);
+db = fakeDb({contact:{subscriber_id:'1',updated_at:'today',email:'person@example.com',name:'Person'}}); await processNewsletter({...env,DB:db}); assert.equal(calls.length,2); assert.equal(calls.some(c=>c.init.body?.includes('unsubscribed')),false); assert.ok(db.writes.some(w=>w.sql.includes('synced = 1')));
+calls=[]; db=fakeDb({job:{id:1,status:'pending',entity:'stories',entity_id:'story',slug:'story',title:JSON.stringify({hi:'कहानी',en:'Story'})}}); await processNewsletter({...env,DB:db}); assert.equal(calls.length,2); const payload=JSON.parse(calls[0].init.body); assert.match(payload.text,/RESEND_UNSUBSCRIBE_URL/); assert.match(payload.text,/samvadabhiyaan.com\/hi\/stories\/story/); assert.ok(db.writes.some(w=>w.sql.includes("status = 'sent'")));
+console.log('newsletter worker checks passed');
+// A quota response must be retried on the next cron run, using the saved draft.
+calls=[]; globalThis.fetch=async (url,init)=>{calls.push({url,init});return new Response(JSON.stringify({name:'rate_limit_exceeded'}),{status:429});};
+db=fakeDb({job:{id:2,status:'draft',broadcast_id:'saved-draft',entity:'issues',entity_id:'issue',slug:'issue',title:'{"en":"Issue"}'}}); await processNewsletter({...env,DB:db}); assert.equal(calls.length,1); assert.match(calls[0].url,/saved-draft\/send$/); assert.ok(db.writes.some(w=>w.args[0]==='pending'));
+// A network timeout is ambiguous: stop for review instead of sending twice.
+globalThis.fetch=async()=>{throw new Error('network timeout')};
+db=fakeDb({job:{id:3,status:'pending',entity:'initiatives',entity_id:'init',slug:'init',title:'{"en":"Initiative"}'}}); await processNewsletter({...env,DB:db}); assert.ok(db.writes.some(w=>w.args[0]==='needs_review'));
+console.log('newsletter failure handling passed');

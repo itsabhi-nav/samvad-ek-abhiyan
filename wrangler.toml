@@ -12,6 +12,9 @@ routes = [
   { pattern = "www.samvadabhiyaan.com/*", zone_id = "2596b5fbf1f4865117d60b12c7df7b67" }
 ]
 
+[triggers]
+crons = ["*/5 * * * *"]
+
 # Static assets (public/) + Next assets served by the Worker.
 [assets]
 directory = ".open-next/assets"
@@ -23,6 +26,8 @@ html_handling = "none"
 SITE_URL = "https://samvadabhiyaan.com"
 NEXT_PUBLIC_SITE_URL = "https://samvadabhiyaan.com"
 STRICT_FORMS = "1"
+RESEND_SEGMENT_ID = "a6c12f61-8c4a-46f9-aa18-dca95d7f4ce0"
+NEWSLETTER_FROM = "Samvad Ek Abhiyaan <newsletter@samvadabhiyaan.com>"
 
 # ============================================================================
 # D1 (SQLite)

@@ -24,6 +24,7 @@ export default async function Dashboard() {
   let counts = null;
   let recent = [];
   let dbError = null;
+  let newsletter = null;
 
   if (ready) {
     try {
@@ -31,6 +32,14 @@ export default async function Dashboard() {
       recent = await qAll(
         "SELECT admin, action, entity, entity_id, created_at FROM audit_log ORDER BY created_at DESC LIMIT 8"
       );
+      // Older installations may not have the optional newsletter migration yet.
+      try {
+        newsletter = await qFirst(`SELECT
+          (SELECT value FROM site_settings WHERE key='newsletterEnabled') AS enabled,
+          (SELECT COUNT(*) FROM newsletter_jobs WHERE status IN ('pending','processing','draft')) AS pending,
+          (SELECT COUNT(*) FROM newsletter_jobs WHERE status='needs_review') AS needs_review,
+          (SELECT COUNT(*) FROM newsletter_jobs WHERE status='sent') AS sent`);
+      } catch { /* newsletter not installed */ }
     } catch (e) {
       dbError = e?.message || "Database query failed";
     }
@@ -88,6 +97,13 @@ export default async function Dashboard() {
       {dbError ? (
         <div className="admin-flash admin-flash--error">
           Database query failed. Check the D1 binding and schema. ({dbError})
+        </div>
+      ) : null}
+
+      {newsletter?.enabled === "true" ? (
+        <div className={newsletter.needs_review ? "admin-flash admin-flash--error" : "admin-card"}>
+          <strong>Newsletter:</strong> {Number(newsletter.pending)} waiting, {Number(newsletter.sent)} submitted to Resend.
+          {newsletter.needs_review ? ` ${newsletter.needs_review} need attention; check the Resend dashboard before retrying.` : ""}
         </div>
       ) : null}
 
