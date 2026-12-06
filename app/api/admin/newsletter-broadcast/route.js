@@ -22,6 +22,7 @@ export async function POST(req) {
   const testSegment = testOnly ? (await cfEnv()).NEWSLETTER_TEST_SEGMENT_ID : null;
   if (testOnly && !testSegment) return NextResponse.json({ error: "test audience not configured" }, { status: 503 });
   const back = `/admin/${entity}/${encodeURIComponent(id)}`;
+  const json = (req.headers.get("accept") || "").includes("application/json");
   try {
     const result = await db.prepare(`INSERT OR IGNORE INTO newsletter_jobs(entity, entity_id, title, slug, audience_segment)
       SELECT ?, ?, title, ${column}, ? FROM ${entity} WHERE id = ? AND status = 'published'
@@ -29,13 +30,13 @@ export async function POST(req) {
       .bind(entity, `${id}:manual:${requestId}`, testSegment, id).run();
     if (!result.meta?.changes) {
       const existing = await db.prepare("SELECT id FROM newsletter_jobs WHERE entity = ? AND entity_id = ?").bind(entity, `${id}:manual:${requestId}`).first();
-      if (!existing) return NextResponse.redirect(new URL(`${back}?broadcast=unavailable`, req.url), 303);
+      if (!existing) return json ? NextResponse.json({ error: "unavailable" }, { status: 409 }) : NextResponse.redirect(new URL(`${back}?broadcast=unavailable`, req.url), 303);
     } else {
       await logAudit({ admin: session.sub, action: testOnly ? "broadcast_test" : "broadcast", entity, entityId: id, diff: { requestId } });
     }
-    return NextResponse.redirect(new URL(`${back}?broadcast=queued`, req.url), 303);
+    return json ? NextResponse.json({ ok: true }) : NextResponse.redirect(new URL(`${back}?broadcast=queued`, req.url), 303);
   } catch (error) {
     console.error("[newsletter] unable to queue broadcast", error?.message);
-    return NextResponse.redirect(new URL(`${back}?broadcast=error`, req.url), 303);
+    return json ? NextResponse.json({ error: "queue_failed" }, { status: 503 }) : NextResponse.redirect(new URL(`${back}?broadcast=error`, req.url), 303);
   }
 }

@@ -17,6 +17,7 @@ const GROUPS = [
   {
     title: "Media & audience",
     keys: ["media", "subscribers", "enquiries"],
+    custom: [{ href: "/admin/newsletter", label: "Newsletter history", after: "subscribers" }],
   },
   {
     title: "System",

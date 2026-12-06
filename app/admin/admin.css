@@ -498,3 +498,51 @@ a { color: var(--accent); }
   .admin-table--cards td.actions .admin-actions > form { flex: 0 0 auto; }
   .admin-pager { flex-wrap: wrap; }
 }
+
+/* Dashboard and newsletter history */
+.dashboard-eyebrow { display:block; color:#8a1c1c; font-size:11px; font-weight:750; letter-spacing:.12em; margin-bottom:6px; }
+.dashboard-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.dashboard-metric { display:flex; flex-direction:column; gap:8px; padding:18px; background:#fff; border:1px solid var(--line); border-radius:10px; text-decoration:none; color:var(--ink); }
+.dashboard-metric span { font-size:13px; color:var(--muted); font-weight:600; }
+.dashboard-metric strong { font-size:30px; line-height:1; }
+.dashboard-metric small { font-size:12px; color:var(--accent); }
+.dashboard-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:16px; align-items:start; }
+.dashboard-section-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.dashboard-section-heading h2 { margin-bottom:4px; }
+.dashboard-section-heading p { margin:0; }
+.dashboard-section-heading > a { white-space:nowrap; font-size:13px; font-weight:650; text-decoration:none; }
+.dashboard-links { margin-top:18px; display:grid; gap:0; }
+.dashboard-links a,.dashboard-recent a { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--ink); text-decoration:none; border-top:1px solid var(--line); padding:13px 0; }
+.dashboard-links a span,.dashboard-recent a > span:first-child { display:grid; min-width:0; gap:4px; }
+.dashboard-links strong,.dashboard-recent strong { font-size:14px; overflow-wrap:anywhere; }
+.dashboard-links small,.dashboard-recent small { color:var(--muted); font-size:12px; }
+.dashboard-links a b { color:var(--accent); }
+.dashboard-queue { background:#faf7f1; padding:12px; border-radius:8px; font-size:13px; margin:18px 0 12px; color:#5f5040; }
+.dashboard-queue strong { color:var(--ink); font-size:18px; }
+.dashboard-footer-links { display:flex; gap:12px 24px; flex-wrap:wrap; margin:0 0 24px; }
+.dashboard-footer-links a { font-size:13px; font-weight:650; text-decoration:none; }
+.newsletter-list-heading p { margin:0 0 14px; }
+.newsletter-history { border-top:1px solid var(--line); }
+.newsletter-row { display:flex; align-items:center; gap:14px; padding:15px 0; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; }
+.newsletter-row__main { flex:1; min-width:0; display:grid; gap:5px; }
+.newsletter-row__main strong { overflow-wrap:anywhere; font-size:14px; }
+.newsletter-row__main small { color:var(--muted); font-size:12px; line-height:1.4; }
+.newsletter-status { display:inline-flex; flex-shrink:0; padding:5px 9px; border-radius:999px; background:#f2f0ec; color:#5a554d; font-size:11px; font-weight:700; }
+.newsletter-status--sent { background:#e8f5eb; color:#28623a; }
+.newsletter-status--needs_review { background:#fbeaea; color:#9b2525; }
+.newsletter-status--processing { background:#eef2fb; color:#365ca1; }
+.newsletter-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.newsletter-tabs a { padding:8px 12px; border:1px solid var(--line); border-radius:7px; color:var(--ink); font-size:13px; text-decoration:none; }
+.newsletter-tabs a[aria-current="page"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+.newsletter-recipients { border-top:1px solid var(--line); }
+.newsletter-recipients div { padding:12px 2px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; font-size:14px; }
+@media (max-width: 700px) {
+  .dashboard-layout { grid-template-columns:1fr; gap:0; }
+  .dashboard-overview { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .dashboard-metric { padding:12px 9px; gap:7px; }
+  .dashboard-metric strong { font-size:25px; }
+  .dashboard-metric span,.dashboard-metric small { font-size:11px; }
+  .newsletter-row { flex-wrap:wrap; gap:8px; }
+  .newsletter-row__main { flex-basis:100%; }
+  .dashboard-section-heading { flex-wrap:wrap; }
+}

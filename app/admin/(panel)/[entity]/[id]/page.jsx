@@ -323,13 +323,7 @@ export default async function EntityForm({ params, searchParams }) {
         <div className="admin-card">
           <h2>Newsletter</h2>
           <p className="admin-muted">Send the currently saved version of this item again to newsletter subscribers.</p>
-          <form action="/api/admin/newsletter-broadcast" method="post">
-            <input type="hidden" name="_csrf" value={csrf} />
-            <input type="hidden" name="entity" value={entity} />
-            <input type="hidden" name="id" value={id} />
-            <input type="hidden" name="request_id" value={crypto.randomUUID()} />
-            <BroadcastButton />
-          </form>
+          <BroadcastButton csrf={csrf} entity={entity} id={id} requestId={crypto.randomUUID()} />
         </div>
       ) : null}
 
