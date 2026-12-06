@@ -12,6 +12,7 @@ import {
 import { dbReady, qAll, qFirst } from "@/lib/db";
 import { DeleteButton } from "@/components/admin/AdminFields";
 import MediaUploadForm from "@/components/admin/MediaUploadForm";
+import BroadcastButton from "@/components/admin/BroadcastButton";
 
 export const dynamic = "force-dynamic";
 
@@ -151,7 +152,7 @@ export default async function EntityList({ params, searchParams }) {
     }
   }
 
-  const flash = sp?.saved
+  const flash = sp?.broadcast === "queued" ? "Newsletter queued. Check Newsletter history for progress." : sp?.saved
     ? "Saved."
     : sp?.deleted
       ? "Deleted."
@@ -159,6 +160,7 @@ export default async function EntityList({ params, searchParams }) {
         ? "Marked as read."
         : null;
   const error = typeof sp?.error === "string" ? ERROR_MESSAGES[sp.error] || "Request failed." : null;
+  const broadcastError = sp?.broadcast === "unavailable" ? "Publish this item and enable newsletters before sending." : sp?.broadcast === "error" ? "Could not queue this newsletter. Please try again." : null;
 
   const canEdit = !cfg.readOnly;
   const canDelete = !DELETE_BLOCKED.has(entity);
@@ -206,6 +208,7 @@ export default async function EntityList({ params, searchParams }) {
 
       {flash ? <div className="admin-flash">{flash}</div> : null}
       {error ? <div className="admin-flash admin-flash--error">{error}</div> : null}
+      {broadcastError ? <div className="admin-flash admin-flash--error">{broadcastError}</div> : null}
       {!ready ? (
         <div className="admin-flash admin-flash--error">
           The database is not connected. Apply the schema and enable the <code>DB</code> binding.
@@ -276,6 +279,9 @@ export default async function EntityList({ params, searchParams }) {
                             <Link className="admin-btn" href={`/admin/${entity}/${encodeURIComponent(id)}`}>
                               Edit
                             </Link>
+                          ) : null}
+                          {row.status === "published" && ["stories", "initiatives", "issues", "pathshaala_videos"].includes(entity) ? (
+                            <BroadcastButton csrf={csrf} entity={entity} id={id} requestId={crypto.randomUUID()} />
                           ) : null}
                           {entity === "enquiries" && !row.read ? (
                             <form action="/api/admin/mark-read" method="post">

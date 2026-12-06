@@ -36,3 +36,7 @@ for(const person of people)person.synced=0;
 let attempts=0;globalThis.fetch=async()=>{attempts++;if(attempts===13)return new Response('{}',{status:429});return new Response('{"id":"contact"}',{status:200})};
 await processNewsletter({...env,DB:burstDb});assert.equal(people.filter(p=>p.synced).length,6);
 console.log('Partial sync progress is preserved on provider failure');
+// An old isolated test job must never be sent to the real audience.
+let legacySent=false;globalThis.fetch=async()=>{legacySent=true;return new Response('{}',{status:200})};
+const legacyDb={prepare(sql){return {bind(){return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT * FROM newsletter_jobs')&&!sql.includes('audience_segment IS NULL'))return {id:99,status:'pending',entity:'stories',title:'{"en":"Old test"}',slug:'old'};return null},async all(){return {results:[]}},async run(){return {meta:{changes:1}}}}},async batch(){}};
+await processNewsletter({...env,DB:legacyDb});assert.equal(legacySent,false);console.log('Legacy test jobs cannot reach the real audience');

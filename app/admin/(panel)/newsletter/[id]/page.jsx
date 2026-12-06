@@ -15,7 +15,7 @@ export default async function NewsletterDetail({params,searchParams}) {
   await requirePageAdmin();
   const {id}=await params; const sp=await searchParams;
   if (!/^\d+$/.test(id)) notFound();
-  const job=await qFirst("SELECT * FROM newsletter_jobs WHERE id=?",[Number(id)]);
+  const job=await qFirst("SELECT * FROM newsletter_jobs WHERE id=? AND audience_segment IS NULL",[Number(id)]);
   if (!job) notFound();
   const type=Object.hasOwn(events,sp?.type) ? sp.type : "delivered";
   const after=typeof sp?.after==="string" && sp.after.length<=200 ? sp.after : "";
@@ -35,7 +35,7 @@ export default async function NewsletterDetail({params,searchParams}) {
   }
   const next=hasMore && rows.length ? rows[rows.length-1].id : null;
   return <>
-    <div className="admin-head"><div><p><Link href="/admin/newsletter">← Newsletter history</Link></p><h1>{title(job.title)}</h1><p>{labels[job.entity] || "Newsletter"} · {job.audience_segment ? "Test broadcast" : String(job.entity_id).includes(":manual:") ? "Repeat broadcast" : "New publication"}</p></div></div>
+    <div className="admin-head"><div><p><Link href="/admin/newsletter">← Newsletter history</Link></p><h1>{title(job.title)}</h1><p>{labels[job.entity] || "Newsletter"} · {String(job.entity_id).includes(":manual:") ? "Repeat broadcast" : "New publication"}</p></div></div>
     <div className="admin-card"><h2>Broadcast status</h2><p><strong>{state(job.status)}</strong>{providerStatus ? ` · Resend: ${providerStatus}` : ""}</p>
     {["pending","draft","processing"].includes(job.status) || providerStatus === "queued" ? <NewsletterRefresh /> : null}
     {job.status==="pending" || job.status==="draft" ? <p className="admin-muted">This is waiting for subscriber sync and the next scheduled run. No recipient list is available yet.</p> : null}

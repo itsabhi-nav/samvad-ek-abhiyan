@@ -546,3 +546,13 @@ a { color: var(--accent); }
   .newsletter-row__main { flex-basis:100%; }
   .dashboard-section-heading { flex-wrap:wrap; }
 }
+
+.admin-table .newsletter-broadcast-form { max-width: 230px; margin: 0; }
+.admin-table .newsletter-broadcast-form .admin-help { margin: 6px 0 0; line-height: 1.4; white-space: normal; }
+@media (max-width: 700px) {
+  .admin-table .newsletter-broadcast-form { max-width: 100%; }
+}
+@media (min-width: 701px) {
+  .admin-table .actions .admin-actions { gap: 6px; }
+  .admin-table .actions .admin-btn { padding: 8px 9px; font-size: 13px; }
+}

@@ -5,7 +5,6 @@ import { getEntity } from "@/lib/admin-entities";
 import { dbReady, qAll, qFirst } from "@/lib/db";
 import { initiativeDocument } from "@/lib/initiative-document";
 import EditorForm from "@/components/admin/EditorForm";
-import BroadcastButton from "@/components/admin/BroadcastButton";
 import {
   DeleteButton,
   FactsField,
@@ -315,17 +314,6 @@ export default async function EntityForm({ params, searchParams }) {
         </div>
       ) : null}
       {loadError ? <div className="admin-flash admin-flash--error">{loadError}</div> : null}
-      {sp?.broadcast === "queued" ? <div className="admin-flash" role="status">Newsletter queued for subscribers. Check the dashboard for its progress.</div> : null}
-      {sp?.broadcast === "unavailable" ? <div className="admin-flash admin-flash--error">Publish this item and enable newsletters before sending it.</div> : null}
-      {sp?.broadcast === "error" ? <div className="admin-flash admin-flash--error">Could not queue this newsletter. Please try again.</div> : null}
-
-      {!isNew && row?.status === "published" && ["stories", "initiatives", "issues", "pathshaala_videos"].includes(entity) ? (
-        <div className="admin-card">
-          <h2>Newsletter</h2>
-          <p className="admin-muted">Send the currently saved version of this item again to newsletter subscribers.</p>
-          <BroadcastButton csrf={csrf} entity={entity} id={id} requestId={crypto.randomUUID()} />
-        </div>
-      ) : null}
 
       <div className="admin-card">
         <EditorForm action={`/api/admin/save/${entity}`} method="post" className="admin-form">

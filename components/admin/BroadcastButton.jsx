@@ -21,12 +21,12 @@ export default function BroadcastButton({ csrf, entity, id, requestId }) {
     } catch { setState("error"); } finally { clearTimeout(timeout); }
   }
   return (
-    <form action="/api/admin/newsletter-broadcast" method="post" onSubmit={submit}>
+    <form className="newsletter-broadcast-form" action="/api/admin/newsletter-broadcast" method="post" onSubmit={submit}>
       <input type="hidden" name="_csrf" value={csrf} />
       <input type="hidden" name="entity" value={entity} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="request_id" value={requestId} />
-      <button className="admin-btn" type="submit" disabled={state === "sending" || state === "queued"}>{state === "sending" ? "Adding to queue…" : state === "queued" ? "Added to queue" : state === "error" ? "Try again" : "Send newsletter again"}</button>
+      <button className="admin-btn" type="submit" disabled={state === "sending" || state === "queued"}>{state === "sending" ? "Adding to queue…" : state === "queued" ? "Added to queue" : state === "error" ? "Try again" : "Send newsletter"}</button>
       {state === "queued" ? <p className="admin-help" role="status">Queued successfully. <Link href="/admin/newsletter">View newsletter history</Link> for progress.</p> : null}
       {state === "error" ? <p className="admin-help" role="alert">Could not confirm the request. Check <Link href="/admin/newsletter">newsletter history</Link> or try again; this request will not be duplicated.</p> : null}
       {state === "unavailable" ? <p className="admin-help" role="alert">Publish this item and enable newsletters before sending.</p> : null}

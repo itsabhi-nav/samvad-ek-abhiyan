@@ -9,7 +9,7 @@ const assert=require('node:assert/strict'); const esbuild=require('esbuild');
  globalThis.testDB={prepare(sql){calls.push(sql);return {bind(...args){parameters.push(args);return this},async run(){return {meta:{changes:1}}},async first(){return null}}}};
  for(const entity of ['stories','issues','initiatives','pathshaala_videos']){const res=await post(request({...valid,entity}));assert.equal(res.status,303);assert.match(res.headers.get('location'),/broadcast=queued/)}
  const jsonResponse=await post(request(valid,true)); assert.equal(jsonResponse.status,200); assert.equal((await jsonResponse.json()).ok,true);
- await post(request({...valid,test_only:"1"})); assert.equal(parameters.at(-1)[2],"test-segment");
+ assert.equal((await post(request({...valid,test_only:"1"}))).status,400); assert.equal(parameters.at(-1)[2],null);
  assert.ok(calls.every(x=>x.includes("status = 'published'") && x.includes("newsletterEnabled")));
  globalThis.testDB={prepare(){return {bind(){return this},async run(){return {meta:{changes:0}}},async first(){return null}}}};
  globalThis.testDB={prepare(){return {bind(){return this},async run(){return {meta:{changes:0}}},async first(){return {id:42}}}}}; const retry=await post(request(valid,true)); assert.equal((await retry.json()).ok,true);
