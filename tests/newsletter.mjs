@@ -3,7 +3,7 @@ import { processNewsletter } from '../lib/newsletter-worker.mjs';
 
 function fakeDb({ enabled = true, contact = null, job = null } = {}) {
   const writes = [];
-  return { writes, async batch(statements) { for (const statement of statements) await statement.run(); }, prepare(sql) { return { args: [], bind(...args) { this.args = args; return this; }, async first() { if (sql.includes('site_settings')) return { value: enabled ? 'true' : 'false' }; if (sql.includes('newsletter_jobs')) return job; }, async all() { return { results: contact ? [contact] : [] }; }, async run() { writes.push({ sql, args: this.args }); return { meta: { changes: 1 } }; } }; } };
+  return { writes, async batch(statements) { for (const statement of statements) await statement.run(); }, prepare(sql) { return { args: [], bind(...args) { this.args = args; return this; }, async first() { if (sql.includes('site_settings')) return { value: enabled ? 'true' : 'false' }; if (sql.includes('newsletter_jobs')) return job; if (sql.includes('FROM stories') || sql.includes('FROM initiatives')) return {title:JSON.stringify({hi:'कहानी',en:'Story'}),slug:'story',excerpt:'{}',image:''}; }, async all() { return { results: contact ? [contact] : [] }; }, async run() { writes.push({ sql, args: this.args }); return { meta: { changes: 1 } }; } }; } };
 }
 const env = { NEWSLETTER_REQUEST_INTERVAL_MS: 0, RESEND_API_KEY: 'test', RESEND_SEGMENT_ID: 'segment', NEWSLETTER_FROM: 'Samvad <newsletter@example.com>' };
 let calls = [];
@@ -40,3 +40,9 @@ console.log('Partial sync progress is preserved on provider failure');
 let legacySent=false;globalThis.fetch=async()=>{legacySent=true;return new Response('{}',{status:200})};
 const legacyDb={prepare(sql){return {bind(){return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT * FROM newsletter_jobs')&&!sql.includes('audience_segment IS NULL'))return {id:99,status:'pending',entity:'stories',title:'{"en":"Old test"}',slug:'old'};return null},async all(){return {results:[]}},async run(){return {meta:{changes:1}}}}},async batch(){}};
 await processNewsletter({...env,DB:legacyDb});assert.equal(legacySent,false);console.log('Legacy test jobs cannot reach the real audience');
+// If a queued item was removed, do not create or send a broken broadcast.
+let outgoing=false;globalThis.fetch=async()=>{outgoing=true;return new Response('{}',{status:200})};
+const goneJob={id:45,status:'pending',entity:'stories',entity_id:'gone',slug:'gone',title:'{"en":"Gone"}'};
+const goneDb={writes:[],prepare(sql){return {args:[],bind(...args){this.args=args;return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT * FROM newsletter_jobs'))return goneJob;return null},async all(){return {results:[]}},async run(){goneDb.writes.push({sql,args:this.args});return {meta:{changes:1}}}}},async batch(){}};
+await processNewsletter({...env,DB:goneDb});assert.equal(outgoing,false);assert.ok(goneDb.writes.some(w=>w.args[0]==='needs_review'));
+console.log('Removed content is held for review instead of emailing a broken link');
