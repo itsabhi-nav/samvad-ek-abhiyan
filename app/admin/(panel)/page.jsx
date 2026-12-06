@@ -36,9 +36,11 @@ export default async function Dashboard() {
       try {
         newsletter = await qFirst(`SELECT
           (SELECT value FROM site_settings WHERE key='newsletterEnabled') AS enabled,
-          (SELECT COUNT(*) FROM newsletter_jobs WHERE status IN ('pending','processing','draft')) AS pending,
-          (SELECT COUNT(*) FROM newsletter_jobs WHERE status='needs_review') AS needs_review,
-          (SELECT COUNT(*) FROM newsletter_jobs WHERE status='sent') AS sent`);
+          (SELECT value FROM site_settings WHERE key='newsletterSyncError') AS sync_error,
+          (SELECT COUNT(*) FROM newsletter_contacts WHERE synced=0) AS contacts_waiting,
+          (SELECT COUNT(*) FROM newsletter_jobs WHERE audience_segment IS NULL AND status IN ('pending','processing','draft')) AS pending,
+          (SELECT COUNT(*) FROM newsletter_jobs WHERE audience_segment IS NULL AND status='needs_review') AS needs_review,
+          (SELECT COUNT(*) FROM newsletter_jobs WHERE audience_segment IS NULL AND status='sent') AS sent`);
       } catch { /* newsletter not installed */ }
     } catch (e) {
       dbError = e?.message || "Database query failed";
@@ -101,9 +103,10 @@ export default async function Dashboard() {
       ) : null}
 
       {newsletter?.enabled === "true" ? (
-        <div className={newsletter.needs_review ? "admin-flash admin-flash--error" : "admin-card"}>
+        <div className={newsletter.needs_review || newsletter.sync_error ? "admin-flash admin-flash--error" : "admin-card"}>
           <strong>Newsletter:</strong> {Number(newsletter.pending)} waiting, {Number(newsletter.sent)} submitted to Resend.
           {newsletter.needs_review ? ` ${newsletter.needs_review} need attention; check the Resend dashboard before retrying.` : ""}
+          {newsletter.sync_error ? ` Subscriber sync needs attention (${Number(newsletter.contacts_waiting)} waiting). Check Resend account limits or contact support.` : ""}
         </div>
       ) : null}
 

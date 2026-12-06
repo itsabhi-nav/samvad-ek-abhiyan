@@ -31,3 +31,8 @@ let broadcastCalls=0;globalThis.fetch=async(url)=>{if(url.endsWith('/broadcasts'
 let sentJob=false;const blockedDb={prepare(sql){return {bind(){return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT 1 AS pending'))return {pending:1};if(sql.includes('newsletter_jobs')){sentJob=true;return {id:1,status:'pending'}}},async all(){return {results:[]}},async run(){return {meta:{changes:1}}}}}};
 await processNewsletter({...env,DB:blockedDb});assert.equal(sentJob,false);assert.equal(broadcastCalls,0);
 console.log('pending audience blocks broadcast as expected');
+// A provider error after six contacts preserves the completed work for retries.
+for(const person of people)person.synced=0;
+let attempts=0;globalThis.fetch=async()=>{attempts++;if(attempts===13)return new Response('{}',{status:429});return new Response('{"id":"contact"}',{status:200})};
+await processNewsletter({...env,DB:burstDb});assert.equal(people.filter(p=>p.synced).length,6);
+console.log('Partial sync progress is preserved on provider failure');
