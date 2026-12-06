@@ -5,7 +5,7 @@ function fakeDb({ enabled = true, contact = null, job = null } = {}) {
   const writes = [];
   return { writes, async batch(statements) { for (const statement of statements) await statement.run(); }, prepare(sql) { return { args: [], bind(...args) { this.args = args; return this; }, async first() { if (sql.includes('site_settings')) return { value: enabled ? 'true' : 'false' }; if (sql.includes('newsletter_jobs')) return job; }, async all() { return { results: contact ? [contact] : [] }; }, async run() { writes.push({ sql, args: this.args }); return { meta: { changes: 1 } }; } }; } };
 }
-const env = { RESEND_API_KEY: 'test', RESEND_SEGMENT_ID: 'segment', NEWSLETTER_FROM: 'Samvad <newsletter@example.com>' };
+const env = { NEWSLETTER_REQUEST_INTERVAL_MS: 0, RESEND_API_KEY: 'test', RESEND_SEGMENT_ID: 'segment', NEWSLETTER_FROM: 'Samvad <newsletter@example.com>' };
 let calls = [];
 globalThis.fetch = async (url, init) => { calls.push({url,init}); if (url.includes('/contacts/')) return new Response(JSON.stringify({id:'existing',unsubscribed:true}), {status:200}); if (url.endsWith('/broadcasts')) return new Response(JSON.stringify({id:'broadcast'}), {status:200}); return new Response('{}',{status:200}); };
 let db = fakeDb({enabled:false}); await processNewsletter({...env,DB:db}); assert.equal(calls.length, 0);
