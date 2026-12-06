@@ -13,7 +13,7 @@ routes = [
 ]
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["* * * * *"]
 
 # Static assets (public/) + Next assets served by the Worker.
 [assets]

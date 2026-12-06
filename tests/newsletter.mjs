@@ -19,3 +19,15 @@ db=fakeDb({job:{id:2,status:'draft',broadcast_id:'saved-draft',entity:'issues',e
 globalThis.fetch=async()=>{throw new Error('network timeout')};
 db=fakeDb({job:{id:3,status:'pending',entity:'initiatives',entity_id:'init',slug:'init',title:'{"en":"Initiative"}'}}); await processNewsletter({...env,DB:db}); assert.ok(db.writes.some(w=>w.args[0]==='needs_review'));
 console.log('newsletter failure handling passed');
+// Simulate a burst of 200 opted-in signups. No real contacts or emails are created.
+const people=Array.from({length:200},(_,i)=>({subscriber_id:String(i),generation:0,email:`test${i}@example.test`,name:'Test',synced:0}));
+const burstDb={prepare(sql){return {args:[],bind(...args){this.args=args;return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT 1 AS pending'))return people.some(p=>!p.synced)?{pending:1}:null;return null},async all(){return {results:people.filter(p=>!p.synced).slice(0,10)}},async run(){if(sql.includes('SET synced = 1'))people.find(p=>p.subscriber_id===this.args[0]).synced=1;return {meta:{changes:1}}}}}};
+globalThis.fetch=async(url,init)=>new Response(JSON.stringify({id:'contact'}),{status:200});
+for(let i=0;i<20;i++)await processNewsletter({...env,DB:burstDb});
+assert.equal(people.filter(p=>!p.synced).length,0);
+console.log('200-subscriber burst simulation passed');
+// A campaign must wait when a sync batch still leaves pending subscribers.
+let broadcastCalls=0;globalThis.fetch=async(url)=>{if(url.endsWith('/broadcasts'))broadcastCalls++;return new Response('{"id":"ok"}',{status:200})};
+let sentJob=false;const blockedDb={prepare(sql){return {bind(){return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT 1 AS pending'))return {pending:1};if(sql.includes('newsletter_jobs')){sentJob=true;return {id:1,status:'pending'}}},async all(){return {results:[]}},async run(){return {meta:{changes:1}}}}}};
+await processNewsletter({...env,DB:blockedDb});assert.equal(sentJob,false);assert.equal(broadcastCalls,0);
+console.log('pending audience blocks broadcast as expected');
