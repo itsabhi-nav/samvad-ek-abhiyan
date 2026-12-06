@@ -9,9 +9,9 @@ export const metadata = {
 };
 
 const MESSAGES = {
-  "1": "Username ya password galat hai.",
-  rate: "Bahut zyada attempts. 15 minute baad try karein.",
-  config: "Admin credentials set nahi hain. Server env check karein.",
+  "1": "Incorrect username or password.",
+  rate: "Too many login attempts. Please try again in 15 minutes.",
+  config: "Admin login is not configured. Please contact the site administrator.",
 };
 
 export default async function Login({ searchParams }) {
