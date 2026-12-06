@@ -3,7 +3,7 @@ import { processNewsletter } from '../lib/newsletter-worker.mjs';
 
 function fakeDb({ enabled = true, contact = null, job = null } = {}) {
   const writes = [];
-  return { writes, prepare(sql) { return { args: [], bind(...args) { this.args = args; return this; }, async first() { if (sql.includes('site_settings')) return { value: enabled ? 'true' : 'false' }; if (sql.includes('newsletter_jobs')) return job; }, async all() { return { results: contact ? [contact] : [] }; }, async run() { writes.push({ sql, args: this.args }); return { meta: { changes: 1 } }; } }; } };
+  return { writes, async batch(statements) { for (const statement of statements) await statement.run(); }, prepare(sql) { return { args: [], bind(...args) { this.args = args; return this; }, async first() { if (sql.includes('site_settings')) return { value: enabled ? 'true' : 'false' }; if (sql.includes('newsletter_jobs')) return job; }, async all() { return { results: contact ? [contact] : [] }; }, async run() { writes.push({ sql, args: this.args }); return { meta: { changes: 1 } }; } }; } };
 }
 const env = { RESEND_API_KEY: 'test', RESEND_SEGMENT_ID: 'segment', NEWSLETTER_FROM: 'Samvad <newsletter@example.com>' };
 let calls = [];
@@ -21,9 +21,9 @@ db=fakeDb({job:{id:3,status:'pending',entity:'initiatives',entity_id:'init',slug
 console.log('newsletter failure handling passed');
 // Simulate a burst of 200 opted-in signups. No real contacts or emails are created.
 const people=Array.from({length:200},(_,i)=>({subscriber_id:String(i),generation:0,email:`test${i}@example.test`,name:'Test',synced:0}));
-const burstDb={prepare(sql){return {args:[],bind(...args){this.args=args;return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT 1 AS pending'))return people.some(p=>!p.synced)?{pending:1}:null;return null},async all(){return {results:people.filter(p=>!p.synced).slice(0,10)}},async run(){if(sql.includes('SET synced = 1'))people.find(p=>p.subscriber_id===this.args[0]).synced=1;return {meta:{changes:1}}}}}};
+const burstDb={async batch(statements){for(const statement of statements)await statement.run()},prepare(sql){return {args:[],bind(...args){this.args=args;return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT 1 AS pending'))return people.some(p=>!p.synced)?{pending:1}:null;return null},async all(){return {results:people.filter(p=>!p.synced).slice(0,20)}},async run(){if(sql.includes('SET synced = 1'))people.find(p=>p.subscriber_id===this.args[0]).synced=1;return {meta:{changes:1}}}}}};
 globalThis.fetch=async(url,init)=>new Response(JSON.stringify({id:'contact'}),{status:200});
-for(let i=0;i<20;i++)await processNewsletter({...env,DB:burstDb});
+for(let i=0;i<10;i++)await processNewsletter({...env,DB:burstDb});
 assert.equal(people.filter(p=>!p.synced).length,0);
 console.log('200-subscriber burst simulation passed');
 // A campaign must wait when a sync batch still leaves pending subscribers.
