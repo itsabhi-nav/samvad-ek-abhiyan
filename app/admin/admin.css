@@ -583,3 +583,8 @@ a { color: var(--accent); }
 .team-note { margin-top:23px; padding:15px; border-radius:8px; background:#f8f5f0; }.team-note strong { font-size:13px; }.team-note p { margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.6; }
 .team-credentials { margin-bottom:18px; padding:20px; background:#fff9eb; border:1px solid #e6cf9a; border-radius:10px; }.team-credentials h2 { margin:0; font-size:19px; }.team-credentials > p { margin:8px 0 16px; color:#665746; font-size:13px; line-height:1.6; }.team-credentials dl { margin:0 0 16px; }.team-credentials dl > div { display:grid; grid-template-columns:95px minmax(0,1fr); gap:10px; padding:9px 0; border-bottom:1px solid #eadcb9; font-size:13px; }.team-credentials dt { color:#766957; }.team-credentials dd { margin:0; font-weight:650; overflow-wrap:anywhere; }.team-password { user-select:all; font-family:monospace; font-size:15px; }
 @media (max-width:760px) { .team-head { align-items:flex-start; flex-direction:column; gap:14px; }.team-head h1 { font-size:25px; }.team-count { width:100%; box-sizing:border-box; }.team-layout { grid-template-columns:1fr; gap:0; }.team-layout aside { grid-row:1; }.team-member__actions { margin-left:0; }.team-member__actions .admin-btn { flex:1 1 auto; }.team-credentials dl > div { grid-template-columns:1fr; gap:4px; }.team-credentials .admin-btn { width:100%; }.team-empty { padding:35px 12px; } }
+
+.people-order-actions { display:inline-flex; gap:6px; margin:0; }
+.people-order-actions .admin-btn { padding:8px 10px; font-size:13px; }
+.people-order-actions .admin-btn:disabled { opacity:.4; cursor:not-allowed; }
+@media (max-width: 760px) { .people-order-actions { flex-wrap:wrap; } .people-order-actions .admin-btn { min-height:44px; } }

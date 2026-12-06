@@ -1240,6 +1240,7 @@ main, .site-footer { transition: opacity 220ms var(--ease-out); }
 
 /* founder card (the original style) with a Know more button */
 .founder-card { margin-bottom: var(--space-3xl); }
+.founder-card--after-team { margin-top: var(--space-3xl); }
 .founder-btn { width: fit-content; margin-top: var(--space-sm); }
 
 /* ---------- About on phones: tighter, less scrolling ---------- */

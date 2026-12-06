@@ -40,8 +40,20 @@ export default async function About({ params }) {
   const arrowLabels = { prev: a.scrollPrev, next: a.scrollNext };
   const base = `/${lang}`;
   const people = await getPeople();
-  const founder = people.find((p) => p.slug === "aarti-singh") || people[0] || null;
-  const team = founder ? people.filter((p) => p.slug !== founder.slug) : people;
+  const founderIndex = people.findIndex((p) => p.slug === "aarti-singh");
+  const founder = founderIndex >= 0 ? people[founderIndex] : null;
+  const beforeFounder = founder ? people.slice(0, founderIndex) : people;
+  const afterFounder = founder ? people.slice(founderIndex + 1) : [];
+  const hasTeam = beforeFounder.length + afterFounder.length > 0;
+  function teamCards(items) {
+    return items.length > 0 ? <div className="team-grid">{items.map((p, i) => (
+      <Reveal key={p.slug} className="team-card" delay={i * 0.08}>
+        <Link href={`${base}/about/${p.slug}`} className="team-card-photo"><img src={p.photo} alt={p.name[lang]} loading="lazy" style={{ objectPosition: p.position }} /></Link>
+        <div className="team-card-body"><h3>{p.name[lang]}</h3><span className="role">{p.role[lang]}</span><p>{p.short[lang]}</p><Link className="btn btn--ghost btn--small" href={`${base}/about/${p.slug}`}>{t.ui2.knowMore}<ArrowRight /></Link></div>
+      </Reveal>
+    ))}</div> : null;
+  }
+  const teamHeading = <div className="section-head section-head--tight"><Reveal><h2>{a.teamTitle}</h2><p>{a.teamSub}</p></Reveal></div>;
   const aboutLabel = t.nav.find((n) => n.href === "/about")?.label ?? a.title;
   const structuredData = [
     webPageSchema({ lang, name: a.title, description: a.sub, path: "/about", type: "AboutPage" }),
@@ -60,11 +72,13 @@ export default async function About({ params }) {
         </div>
       </section>
 
-      {/* people first: the founder, then the team */}
+      {/* Display people in the order chosen in the admin panel. */}
       <section id="team" className="section section--compact">
         <div className="container">
+          {beforeFounder.length > 0 ? teamHeading : null}
+          {teamCards(beforeFounder)}
           {founder && (
-            <Reveal className="founder-card">
+            <Reveal className={`founder-card${beforeFounder.length ? " founder-card--after-team" : ""}`}>
               <Link href={`${base}/about/${founder.slug}`} className="founder-card-photo"><img src={founder.photo} alt={founder.name[lang]} /></Link>
               <div className="founder-card-body">
                 <span className="tag">{founder.role[lang]}</span>
@@ -77,24 +91,8 @@ export default async function About({ params }) {
             </Reveal>
           )}
 
-          {team.length > 0 && (
-            <>
-              <div className="section-head section-head--tight"><Reveal><h2>{a.teamTitle}</h2><p>{a.teamSub}</p></Reveal></div>
-              <div className="team-grid">
-                {team.map((p, i) => (
-                  <Reveal key={p.slug} className="team-card" delay={i * 0.08}>
-                    <Link href={`${base}/about/${p.slug}`} className="team-card-photo"><img src={p.photo} alt={p.name[lang]} loading="lazy" style={{ objectPosition: p.position }} /></Link>
-                    <div className="team-card-body">
-                      <h3>{p.name[lang]}</h3>
-                      <span className="role">{p.role[lang]}</span>
-                      <p>{p.short[lang]}</p>
-                      <Link className="btn btn--ghost btn--small" href={`${base}/about/${p.slug}`}>{t.ui2.knowMore}<ArrowRight /></Link>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-            </>
-          )}
+          {hasTeam && !beforeFounder.length ? teamHeading : null}
+          {teamCards(afterFounder)}
         </div>
       </section>
 

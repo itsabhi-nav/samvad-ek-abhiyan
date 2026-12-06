@@ -24,6 +24,7 @@ const ERROR_MESSAGES = {
   readonly: "This section is read-only.",
   csrf: "Security check failed. Reload the page and try again.",
   notfound: "This item no longer exists.",
+  order: "Could not update the order. Please refresh and try again.",
   r2: "File storage is not ready, so uploads are disabled.",
   upload: "The file could not be uploaded. Check the type and size.",
 };
@@ -152,7 +153,7 @@ export default async function EntityList({ params, searchParams }) {
     }
   }
 
-  const flash = sp?.broadcast === "queued" ? "Newsletter queued. Check Newsletter history for progress." : sp?.saved
+  const flash = sp?.ordered ? "Order saved. The website will update shortly." : sp?.broadcast === "queued" ? "Newsletter queued. Check Newsletter history for progress." : sp?.saved
     ? "Saved."
     : sp?.deleted
       ? "Deleted."
@@ -231,6 +232,7 @@ export default async function EntityList({ params, searchParams }) {
       ) : null}
 
       <div className="admin-card">
+        {entity === "people" ? <p className="admin-note">Use the arrows beside each person to set their order on the About page. Only published people appear on the website. Clear search and filters to change the order.</p> : null}
         <form className="admin-search" method="get" action={`/admin/${entity}`}>
           <input type="search" name="q" defaultValue={q} placeholder={`Search ${cfg.label.toLowerCase()}…`} aria-label={`Search ${cfg.label.toLowerCase()}`} />
           {hasStatus ? (
@@ -280,6 +282,15 @@ export default async function EntityList({ params, searchParams }) {
                             <Link className="admin-btn" href={`/admin/${entity}/${encodeURIComponent(id)}`}>
                               Edit
                             </Link>
+                          ) : null}
+                          {entity === "people" && !q && !status ? (
+                            <form action="/api/admin/people-order" method="post" className="people-order-actions">
+                              <input type="hidden" name="_csrf" value={csrf} />
+                              <input type="hidden" name="id" value={id} />
+                              <input type="hidden" name="page" value={page} />
+                              <button className="admin-btn" type="submit" name="direction" value="up" disabled={offset + rows.indexOf(row) === 0} aria-label={`Move ${displayCell(cfg, row, "name")} up`}>↑ <span>Up</span></button>
+                              <button className="admin-btn" type="submit" name="direction" value="down" disabled={offset + rows.indexOf(row) >= total - 1} aria-label={`Move ${displayCell(cfg, row, "name")} down`}>↓ <span>Down</span></button>
+                            </form>
                           ) : null}
                           {row.status === "published" && ["stories", "initiatives", "issues", "pathshaala_videos"].includes(entity) ? (
                             <BroadcastButton csrf={csrf} entity={entity} id={id} requestId={crypto.randomUUID()} />
