@@ -51,6 +51,9 @@ export default {
     await processNewsletterQueue(batch, env);
   },
   async scheduled(event, env, ctx) {
+    // Cloudflare may continue delivering the previous one-minute trigger while
+    // cron changes propagate. Ignore it so the five-minute limit is respected.
+    if (event.cron !== "*/5 * * * *") return;
     ctx.waitUntil(processNewsletter(env));
   },
   async fetch(request, env, ctx) {
