@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { processNewsletter, processNewsletterQueue } from '../lib/newsletter-worker.mjs';
+const pending=Array.from({length:60},(_,i)=>({subscriber_id:`id${i}`,generation:1}));
+const env={RESEND_API_KEY:'key',RESEND_SEGMENT_ID:'segment',NEWSLETTER_FROM:'a@example.com',NEWSLETTER_REQUEST_INTERVAL_MS:0};
+let enqueued=[];
+env.NEWSLETTER_SYNC_QUEUE={sendBatch:async (messages)=>{enqueued.push(...messages)}};
+env.DB={prepare(sql){return {bind(...args){this.args=args;return this},async first(){if(sql.includes('site_settings'))return {value:'true'};if(sql.includes('SELECT 1 AS pending'))return {pending:1};return null},async all(){assert.match(sql,/LIMIT 50/);return {results:pending.slice(0,50)}},async run(){return {meta:{changes:1}}}}},async batch(){}};
+await processNewsletter(env);assert.equal(enqueued.length,50);assert.equal(enqueued[0].body.id,'id0');
+let acked=false,retried=false,updated=false;
+const msg={body:{id:'id0',generation:1},ack(){acked=true},retry(){retried=true}};
+env.DB={prepare(sql){return {bind(...args){this.args=args;return this},async first(){return {subscriber_id:'id0',generation:1,email:'owner@example.test',name:'Owner'}},async run(){if(sql.includes('SET synced = 1'))updated=true;return {meta:{changes:1}}}}}};
+globalThis.fetch=async()=>new Response('{"id":"existing"}',{status:200});
+await processNewsletterQueue({messages:[msg]},env);assert.ok(acked&&updated&&!retried);
+acked=false;retried=false;updated=false;globalThis.fetch=async()=>new Response('{}',{status:429});
+await processNewsletterQueue({messages:[msg]},env);assert.ok(!acked&&retried&&!updated);
+acked=false;retried=false;env.DB={prepare(){return {bind(){return this},async first(){return null}}}};
+await processNewsletterQueue({messages:[msg]},env);assert.ok(acked&&!retried);
+console.log('50-contact queue, success, retries and stale-message handling passed');

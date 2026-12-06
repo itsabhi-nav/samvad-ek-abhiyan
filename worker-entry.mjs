@@ -1,6 +1,6 @@
 import app from "./.open-next/worker.js";
 import { SITE_IMAGES } from "./lib/site-images.js";
-import { processNewsletter } from "./lib/newsletter-worker.mjs";
+import { processNewsletter, processNewsletterQueue } from "./lib/newsletter-worker.mjs";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
 // Cache anonymous HTML briefly at each Cloudflare location. Admin, APIs, cookies,
@@ -47,6 +47,9 @@ function cacheable(request) {
 }
 
 export default {
+  async queue(batch, env) {
+    await processNewsletterQueue(batch, env);
+  },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(processNewsletter(env));
   },

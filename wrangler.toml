@@ -13,7 +13,19 @@ routes = [
 ]
 
 [triggers]
-crons = ["* * * * *"]
+crons = ["*/5 * * * *"]
+
+[[queues.producers]]
+binding = "NEWSLETTER_SYNC_QUEUE"
+queue = "samvad-newsletter-sync"
+
+[[queues.consumers]]
+queue = "samvad-newsletter-sync"
+max_batch_size = 1
+max_batch_timeout = 1
+max_concurrency = 1
+max_retries = 10
+retry_delay = 60
 
 # Static assets (public/) + Next assets served by the Worker.
 [assets]
