@@ -15,6 +15,8 @@ export default function BroadcastButton({ csrf, entity, id, requestId }) {
     try {
       const response = await fetch("/api/admin/newsletter-broadcast", { method: "POST", headers: { accept: "application/json" }, body: form, signal: controller.signal });
       if (!response.ok) { setState(response.status === 409 ? "unavailable" : "error"); return; }
+      const result = await response.json();
+      if (result?.ok !== true) { setState("error"); return; }
       setState("queued");
     } catch { setState("error"); } finally { clearTimeout(timeout); }
   }
