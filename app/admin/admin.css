@@ -556,3 +556,30 @@ a { color: var(--accent); }
   .admin-table .actions .admin-actions { gap: 6px; }
   .admin-table .actions .admin-btn { padding: 8px 9px; font-size: 13px; }
 }
+
+/* Owner's team access */
+.team-page { max-width: 1180px; }
+.team-head { align-items: center; margin-bottom: 24px; }
+.team-eyebrow { display:block; margin-bottom: 8px; color: #8a2924; font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+.team-head h1 { font-size: 29px; }
+.team-head p { margin-top: 7px; }
+.team-count { display:flex; gap:10px; align-items:center; padding: 10px 14px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--muted); font-size:13px; }
+.team-count strong { color:var(--ink); font-size:21px; }
+.team-layout { display:grid; grid-template-columns:minmax(0, 1.55fr) minmax(280px, 1fr); gap:18px; align-items:start; }
+.team-section-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.team-section-head h2, .team-add h2 { margin:0; font-size:19px; }
+.team-section-head p, .team-add > p { margin:7px 0 0; }
+.team-total { min-width:28px; padding:5px 8px; border-radius:99px; text-align:center; font-size:12px; font-weight:700; background:#f4f0eb; color:#665950; }
+.team-empty { display:flex; flex-direction:column; align-items:center; text-align:center; padding:54px 18px; }
+.team-empty > span { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; margin-bottom:14px; background:#f6eeeb; color:#8a2924; font-size:25px; }
+.team-empty strong { font-size:15px; }.team-empty p { max-width:290px; margin:8px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
+.team-member { padding:18px 0; border-bottom:1px solid var(--line); }.team-member:last-child { border:0; padding-bottom:0; }
+.team-member__main { display:flex; align-items:center; gap:12px; min-width:0; }.team-avatar { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:12px; background:#f5eeeb; color:#852620; font-weight:750; }
+.team-member__identity { display:flex; flex:1; flex-direction:column; min-width:0; gap:4px; }.team-member__identity strong { overflow-wrap:anywhere; }.team-member__identity span { color:var(--muted); font-size:12px; }
+.team-status { display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:6px 9px; font-size:12px; font-weight:650; white-space:nowrap; }.team-status span { width:7px; height:7px; border-radius:50%; background:currentColor; }.team-status.is-active { color:#256c4a; background:#eaf6ee; }.team-status.is-inactive { color:#786558; background:#f4efeb; }
+.team-member__actions { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 0 52px; }.team-member__actions .admin-btn { font-size:13px; }.team-delete { color:#9b2929; }
+.team-add form { margin-top:22px; }.team-add label { display:block; margin-bottom:8px; font-size:13px; font-weight:700; }.team-add input { box-sizing:border-box; display:block; width:100%; min-height:44px; padding:10px 12px; border:1px solid #cfc6ba; border-radius:7px; background:#fff; color:var(--ink); font:inherit; }.team-add input:focus-visible { outline:3px solid #db9a40; outline-offset:2px; }
+.team-help { margin:7px 0 15px; color:var(--muted); font-size:12px; line-height:1.5; }.team-add form .admin-btn { width:100%; min-height:44px; font-weight:650; }.team-page button:disabled { opacity:.55; cursor:not-allowed; }
+.team-note { margin-top:23px; padding:15px; border-radius:8px; background:#f8f5f0; }.team-note strong { font-size:13px; }.team-note p { margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.6; }
+.team-credentials { margin-bottom:18px; padding:20px; background:#fff9eb; border:1px solid #e6cf9a; border-radius:10px; }.team-credentials h2 { margin:0; font-size:19px; }.team-credentials > p { margin:8px 0 16px; color:#665746; font-size:13px; line-height:1.6; }.team-credentials dl { margin:0 0 16px; }.team-credentials dl > div { display:grid; grid-template-columns:95px minmax(0,1fr); gap:10px; padding:9px 0; border-bottom:1px solid #eadcb9; font-size:13px; }.team-credentials dt { color:#766957; }.team-credentials dd { margin:0; font-weight:650; overflow-wrap:anywhere; }.team-password { user-select:all; font-family:monospace; font-size:15px; }
+@media (max-width:760px) { .team-head { align-items:flex-start; flex-direction:column; gap:14px; }.team-head h1 { font-size:25px; }.team-count { width:100%; box-sizing:border-box; }.team-layout { grid-template-columns:1fr; gap:0; }.team-layout aside { grid-row:1; }.team-member__actions { margin-left:0; }.team-member__actions .admin-btn { flex:1 1 auto; }.team-credentials dl > div { grid-template-columns:1fr; gap:4px; }.team-credentials .admin-btn { width:100%; }.team-empty { padding:35px 12px; } }

@@ -164,6 +164,7 @@ export default async function EntityList({ params, searchParams }) {
 
   const canEdit = !cfg.readOnly;
   const canDelete = !DELETE_BLOCKED.has(entity);
+  const hasActions = canEdit || canDelete || entity === "enquiries";
   const exportType = ["subscribers", "enquiries", "audit"].includes(entity) ? entity : null;
   const statusOptions = fieldByName(cfg, "status")?.options || [];
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -260,7 +261,7 @@ export default async function EntityList({ params, searchParams }) {
                   {cfg.list.map((col) => (
                     <th key={col}>{labelFor(cfg, col)}</th>
                   ))}
-                  <th>Actions</th>
+                  {hasActions ? <th>Actions</th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -273,7 +274,7 @@ export default async function EntityList({ params, searchParams }) {
                           <Cell cfg={cfg} row={row} column={col} />
                         </td>
                       ))}
-                      <td className="actions" data-label="Actions">
+                      {hasActions ? <td className="actions" data-label="Actions">
                         <div className="admin-actions">
                           {canEdit ? (
                             <Link className="admin-btn" href={`/admin/${entity}/${encodeURIComponent(id)}`}>
@@ -300,7 +301,7 @@ export default async function EntityList({ params, searchParams }) {
                             </form>
                           ) : null}
                         </div>
-                      </td>
+                      </td> : null}
                     </tr>
                   );
                 })}
