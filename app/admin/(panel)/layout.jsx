@@ -10,7 +10,7 @@ export default async function PanelLayout({ children }) {
 
   return (
     <div className="admin-shell">
-      <AdminNav entities={entities} csrf={csrf} username={session.sub} />
+      <AdminNav entities={entities} csrf={csrf} username={session.sub} isOwner={session.role === "owner"} />
       <div className="admin-main">{children}</div>
     </div>
   );

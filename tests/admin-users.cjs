@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const esbuild = require('esbuild');
+const { randomBytes } = require('node:crypto');
+(async () => {
+ const bundle = await esbuild.build({entryPoints:['lib/auth.js'],bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'mock-cf',setup(b){b.onResolve({filter:/^\.\/cf\.js$/},()=>({path:'cf',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:'export async function getDB() { return globalThis.testAdminDB }',loader:'js'}))}}]});
+ const mod={exports:{}}; new Function('module','exports',bundle.outputFiles[0].text)(mod,mod.exports); const auth=mod.exports;
+ process.env.SESSION_SECRET=randomBytes(32).toString('base64url'); process.env.ADMIN_USERNAME='owner'; process.env.ADMIN_PASSWORD='owner-password';
+ const user={id:'user-id',username:'editor',active:1,session_version:1};
+ globalThis.testAdminDB={prepare(sql){return {bind(v){this.value=v;return this},async first(){return (sql.includes('WHERE username=') ? this.value===user.username : this.value===user.id) ? user : null}}}};
+ const generated=await auth.generateAdminPassword(); user.password_hash=generated.hash;
+ assert.equal(await auth.checkCredentials('owner','owner-password'),true);
+ assert.equal(await auth.checkCredentials('editor',generated.password),true);
+ assert.equal(await auth.checkCredentials('editor','incorrect'),false);
+ const owner=await auth.createSessionToken('owner'), token=await auth.createSessionToken('editor');
+ assert.equal((await auth.verifySessionToken(owner)).role,'owner');
+ assert.equal((await auth.verifySessionToken(token)).role,'admin');
+ user.active=0; assert.equal(await auth.verifySessionToken(token),null); assert.equal(await auth.checkCredentials('editor',generated.password),false);
+ user.active=1; user.session_version++; assert.equal(await auth.verifySessionToken(token),null);
+ const renewed=await auth.createSessionToken('editor'); assert.equal((await auth.verifySessionToken(renewed)).sub,'editor');
+ user.username='other'; assert.equal(await auth.verifySessionToken(renewed),null);
+ globalThis.testAdminDB=null; assert.equal(await auth.verifySessionToken(renewed),null); assert.equal((await auth.verifySessionToken(owner)).role,'owner');
+ console.log('Owner compatibility, generated credentials, session revocation and fail-closed checks passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});

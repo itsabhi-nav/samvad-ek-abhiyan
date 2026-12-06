@@ -1778,3 +1778,7 @@ Update this table after every milestone. Keep commits short.
 - `npm run build` passes; no secrets in the client bundle.
 - Cloudflare deployment passes the M9.7 smoke tests.
 - Netlify remains available for rollback until the owner approves cutover.
+
+### Admin team accounts
+
+Added owner-managed team accounts with unique usernames, generated passwords, immediate session revocation, owner-only account management and per-user activity attribution. The existing environment-based login remains the owner. Apply `db/migrations/0010_admin_users.sql` before deployment.

@@ -26,12 +26,12 @@ const GROUPS = [
   },
 ];
 
-export default function AdminNav({ entities, csrf, username }) {
+export default function AdminNav({ entities, csrf, username, isOwner }) {
   const pathname = usePathname() || "/admin";
   const byKey = new Map(entities.map((e) => [e.key, e]));
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef(null);
-  const current = pathname === "/admin" ? "Dashboard" :
+  const current = pathname === "/admin" ? "Dashboard" : pathname === "/admin/users" ? "Admin accounts" :
     GROUPS.flatMap((group) => [
       ...group.keys.map((key) => ({ href: `/admin/${key}`, label: byKey.get(key)?.label })),
       ...(group.custom || []),
@@ -73,6 +73,7 @@ export default function AdminNav({ entities, csrf, username }) {
       {GROUPS.map((group) => (
         <div className="admin-nav__section" key={group.title}>
           <div className="admin-nav__group">{group.title}</div>
+          {group.title === "System" && isOwner ? <Link href="/admin/users" aria-current={pathname === "/admin/users" ? "page" : undefined}>Admin accounts</Link> : null}
           {group.keys.map((key) => {
             const item = byKey.get(key);
             if (!item) return null;

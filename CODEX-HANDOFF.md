@@ -482,3 +482,7 @@ b7f1158 docs(plan): record M1-M7 progress
    in chat — they must run `npx wrangler login` themselves.
 8. Domain/DNS changes only with explicit owner approval.
 9. Update `BACKEND-PLAN.md` and this file when a milestone changes.
+
+## Admin team accounts
+
+The existing environment-configured admin remains the owner. The owner can create, deactivate, reactivate, reset passwords and delete separate team accounts under Admin accounts. Team accounts retain the existing admin permissions except account management. Generated passwords are shown only once; only verifiers are stored. Account status and session version are checked on each authenticated request, and activity log entries use the individual username. Apply `db/migrations/0010_admin_users.sql` before deploying this feature.
