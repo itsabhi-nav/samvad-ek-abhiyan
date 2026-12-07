@@ -22,11 +22,11 @@ export async function POST(req) {
       const rows = await qAll(`SELECT id FROM story_categories WHERE status='published' AND id IN (${placeholders})`, ids);
       if (rows.length !== ids.length) return reply(req, "invalid", 400);
     }
-    await qRun("INSERT INTO site_settings (key,value) VALUES ('homepageTopics',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [JSON.stringify(ids)]);
+    await qRun("INSERT INTO site_settings (key,value) VALUES ('homepageTopics',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [JSON.stringify({ version: 2, ids })]);
   } catch (error) {
     console.warn("[admin/home-topics] save failed:", error?.message || error);
     return reply(req, "db", 503);
   }
-  await logAudit({ admin: session.sub, action: "update", entity: "settings", entityId: "homepage-topics", diff: { count: ids.length } });
+  await logAudit({ admin: session.sub, action: "update", entity: "settings", entityId: "homepage-topics", diff: { count: ids.length, order: ids } });
   return reply(req, "", 200);
 }

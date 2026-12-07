@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { resolveHomeTopics } from '../lib/home-topics.mjs';
+const cats = ['politics','century','constitution','policy','panchayat','rural','other'].map(id => ({id}));
+const ids = rows => rows.map(row => row.id);
+assert.deepEqual(ids(resolveHomeTopics(cats, null)), ids(cats.slice(0,6)));
+assert.deepEqual(ids(resolveHomeTopics(cats, ['century','politics','constitution'])), ['politics','century','constitution']);
+assert.deepEqual(ids(resolveHomeTopics(cats, {version:2,ids:['century','politics','constitution']})), ['century','politics','constitution']);
+assert.deepEqual(ids(resolveHomeTopics(cats, {version:2,ids:['missing','rural','rural','century']})), ['rural','century']);
+assert.deepEqual(ids(resolveHomeTopics(cats, {version:2,ids:[]})), []);
+assert.equal(resolveHomeTopics(cats, {version:2,ids:cats.map(x => x.id)}).length, 6);
+console.log('Legacy order, explicit order, empty selection, stale items and six-topic limit passed.');

@@ -13,6 +13,7 @@ import AdStrip from "@/components/AdStrip";
 import CtaBand from "@/components/CtaBand";
 import Reveal from "@/components/Reveal";
 import { ArrowRight } from "@/components/Icons";
+import { resolveHomeTopics } from "@/lib/home-topics.mjs";
 
 export default async function Home({ params }) {
   const { lang } = await params;
@@ -20,7 +21,7 @@ export default async function Home({ params }) {
   const stories = await getStories();
   const categories = await getStoryCategories();
   const selectedTopicIds = await getSetting("homepageTopics");
-  const homeTopics = Array.isArray(selectedTopicIds) ? categories.filter((category) => selectedTopicIds.includes(category.id)).slice(0, 6) : categories.slice(0, 6);
+  const homeTopics = resolveHomeTopics(categories, selectedTopicIds);
   const base = `/${lang}`;
   const latest = t.issues[0];
   const top = [...stories].sort((a, b) =>
